@@ -1,0 +1,3855 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POCKET CHANGES · 隐根 — Jazz II–V–I Rootless Voicings</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            display: ['Oswald', 'Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: {
+              light: '#FAF8F4',
+              card: '#FFFFFF',
+              border: '#E5DFD3',
+              muted: '#78716C'
+            },
+            night: {
+              bg: '#13151A',
+              card: '#1C1F26',
+              border: '#2D313B',
+              muted: '#9CA3AF'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 谱架三级字号缩放变量系统 */
+    .scale-standard {
+      --note-size: 1.38rem;
+      --chord-size: 1.05rem;
+      --key-size: 1.85rem;
+      --deg-size: 0.73rem;
+      --box-py: 0.45rem;
+    }
+    .scale-large {
+      --note-size: 1.72rem;
+      --chord-size: 1.22rem;
+      --key-size: 2.2rem;
+      --deg-size: 0.8rem;
+      --box-py: 0.6rem;
+    }
+    .scale-xlarge {
+      --note-size: 2.1rem;
+      --chord-size: 1.38rem;
+      --key-size: 2.55rem;
+      --deg-size: 0.88rem;
+      --box-py: 0.75rem;
+    }
+
+    .note-text { font-size: var(--note-size); line-height: 1.1; }
+    .chord-title { font-size: var(--chord-size); line-height: 1.25; }
+    .key-title { font-size: var(--key-size); line-height: 1; }
+    .degree-pill { font-size: var(--deg-size); line-height: 1.1; }
+    .note-cell { padding-top: var(--box-py); padding-bottom: var(--box-py); }
+
+    /* 升降号精细排版 */
+    .accidental {
+      font-weight: 600;
+      font-size: 0.8em;
+      margin-left: 0.02em;
+      display: inline-block;
+      transform: translateY(-0.08em);
+    }
+
+    /* 正在发声卡片的动态高亮光环 */
+    @keyframes pulse-amber {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.48); }
+      75% { box-shadow: 0 0 0 9px rgba(217, 119, 6, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+    .playing-card {
+      border-color: #D97706 !important;
+      background-color: #FFFBEB !important;
+      animation: pulse-amber 0.9s ease-out;
+      transform: translateY(-1.5px);
+    }
+    .dark .playing-card {
+      border-color: #F59E0B !important;
+      background-color: #27221A !important;
+    }
+
+    /* 节拍器指示灯激活态 */
+    .beat-dot-active {
+      transform: scale(1.28);
+      background-color: #D97706 !important;
+      color: #FFFFFF !important;
+      border-color: #D97706 !important;
+      box-shadow: 0 0 10px rgba(217, 119, 6, 0.55);
+    }
+    .beat-dot-hihat {
+      transform: scale(1.32);
+      background-color: #0D9488 !important;
+      color: #FFFFFF !important;
+      border-color: #0D9488 !important;
+      box-shadow: 0 0 10px rgba(13, 148, 136, 0.55);
+    }
+
+    /* 33⅓ RPM 爵士黑胶真实转速动画 (60s / 33.33 ≈ 1.8s/圈) */
+    @keyframes spin-33rpm {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: spin-33rpm 1.8s linear infinite;
+    }
+
+    /* 自定义滑块 */
+    input[type=range] {
+      accent-color: #D97706;
+    }
+
+    /* 滚动条美化 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.38); border-radius: 9999px; }
+
+    /* A4 纸质乐谱打印优化 */
+    @media print {
+      body { background: #FFFFFF !important; color: #111827 !important; padding-bottom: 0 !important; }
+      .no-print { display: none !important; }
+      .print-header { display: block !important; margin-bottom: 10px; border-bottom: 2px solid #111827; padding-bottom: 6px; }
+      .scale-standard, .scale-large, .scale-xlarge {
+        --note-size: 1.15rem !important;
+        --chord-size: 0.9rem !important;
+        --key-size: 1.45rem !important;
+        --deg-size: 0.65rem !important;
+        --box-py: 0.25rem !important;
+      }
+      .key-row-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #D1D5DB !important;
+        margin-bottom: 6px !important;
+        padding: 6px 8px !important;
+        background: #FFFFFF !important;
+      }
+      .chord-card-item {
+        border: 1px solid #E5E7EB !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        padding: 5px !important;
+      }
+      @page { size: A4 portrait; margin: 9mm; }
+    }
+  </style>
+</head>
+<body id="appBody" class="scale-standard bg-paper-light text-stone-900 dark:bg-night-bg dark:text-gray-100 min-h-screen transition-colors duration-200 pb-28">
+
+  <!-- 打印专属页眉 -->
+  <div class="hidden print-header max-w-7xl mx-auto">
+    <div class="flex justify-between items-end">
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-widest text-gray-500">CAT. NO. BN-251 · STEREO · BILL EVANS TYPE A / B</div>
+        <h1 class="text-xl font-bold tracking-tight">POCKET CHANGES · 隐根 — II–V–I Rootless Voicings (12 Keys)</h1>
+      </div>
+      <div class="text-xs text-gray-500">E3–C5 Pocket Zone · 音符由低到高排列</div>
+    </div>
+  </div>
+
+  <!-- 顶部主控台（Blue Note / Reid Miles 黑胶封套抬头 + Swing 律动播放器） -->
+  <header class="no-print sticky top-0 z-30 border-b border-paper-border dark:border-night-border bg-paper-light/95 dark:bg-night-card/95 backdrop-blur-md shadow-sm">
+    <!-- Reid Miles 经典双色唱片封套顶边线 (Blue Note 钴蓝 + 萨克斯黄铜金) -->
+    <div class="h-1 w-full bg-gradient-to-r from-blue-800 via-blue-700 to-amber-500"></div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 space-y-2">
+
+      <!-- 第一层：Blue Note 黑胶封套品牌抬头 + 闪卡入口 + 全局显示开关 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <!-- 可点击播放/停止的 33⅓ RPM 黑胶唱盘徽标 -->
+          <button onclick="toggleGlobalPlay()" title="点击启动 / 停止 Swing 跟练 (33⅓ RPM)"
+            class="group relative w-10 h-10 rounded-full bg-stone-950 border border-stone-700/90 shadow-md flex items-center justify-center shrink-0 focus:outline-none">
+            <div id="vinylDisc" class="w-full h-full rounded-full flex items-center justify-center relative">
+              <!-- 唱片纹路圈 -->
+              <span class="absolute inset-1 rounded-full border border-stone-800"></span>
+              <span class="absolute inset-2 rounded-full border border-stone-800/80"></span>
+              <!-- Blue Note 双拼色中标 (左蓝右白/琥珀) -->
+              <span class="w-4 h-4 rounded-full overflow-hidden border border-stone-600 flex items-center justify-center relative bg-blue-700">
+                <span class="absolute inset-y-0 right-0 w-1/2 bg-amber-400"></span>
+                <span class="relative z-10 w-1 h-1 rounded-full bg-stone-950"></span>
+              </span>
+            </div>
+          </button>
+
+          <div>
+            <!-- 唱片厂牌编号眉题 -->
+            <div class="flex items-center gap-2 text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-blue-800 dark:text-blue-400 leading-none mb-0.5">
+              <span>BLUE ROOM EDITION</span>
+              <span class="text-stone-300 dark:text-gray-600">/</span>
+              <span>CAT. BN-251</span>
+              <span class="hidden md:inline text-stone-400 dark:text-gray-500">· 33⅓ RPM STEREO</span>
+            </div>
+
+            <!-- 主副标题：Reid Miles 紧凑现代无饰线 + 衬线斜体 + 中文「隐根」 -->
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h1 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight text-stone-900 dark:text-white leading-none">
+                POCKET CHANGES
+              </h1>
+              <span class="text-stone-300 dark:text-gray-600 font-light">·</span>
+              <span class="text-sm sm:text-base font-extrabold tracking-wide text-amber-700 dark:text-amber-400 leading-none">
+                隐根
+              </span>
+              <span class="hidden sm:inline-block font-serif italic text-xs text-stone-500 dark:text-gray-400 ml-0.5">
+                The II–V–I Rootless Shed (Bill Evans Type A &amp; B)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧核心工具组 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- 3秒闪卡盲测大按钮 -->
+          <button onclick="openFlashcardModal()"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white shadow-sm transition flex items-center gap-1.5">
+            <span>⚡ Woodshed 闪卡</span>
+          </button>
+
+          <!-- 🎛️ 音色与混音工作台抽屉开关 -->
+          <button id="btnMixerToggle" onclick="toggleMixerDrawer()" title="展开/收起合成器参数、贝斯音色、Chorus/Reverb 与拟真触键混音台"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-amber-50 dark:hover:bg-gray-700 transition flex items-center gap-1">
+            <span>🎛️</span>
+            <span>混音台</span>
+          </button>
+
+          <!-- G♭ / F♯ 等音切换 -->
+          <button onclick="toggleEnharmonic()" title="切换第07调 G♭ 与 F♯ 记谱"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-amber-50 dark:hover:bg-gray-700 transition flex items-center gap-1">
+            <span class="text-stone-500 dark:text-gray-400">07调:</span>
+            <span id="enharmonicLabel" class="text-amber-700 dark:text-amber-400 font-bold">G♭</span>
+          </button>
+
+          <!-- 底部大键盘开关 -->
+          <button id="btnLivePiano" onclick="toggleLivePianoBar()" title="展开/收起底部 C2–C6 实时交互大键盘"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-stone-100 dark:hover:bg-gray-700 transition flex items-center gap-1">
+            <span>🎹</span>
+            <span class="hidden sm:inline">大键盘</span>
+          </button>
+
+          <!-- 夜练深色 / 羊皮纸浅色 -->
+          <button onclick="toggleTheme()" title="切换羊皮纸浅色 / 夜练深色主题"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-stone-100 dark:hover:bg-gray-700 transition flex items-center gap-1">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText" class="hidden lg:inline">夜练</span>
+          </button>
+
+          <!-- 打印 -->
+          <button onclick="window.print()" title="打印 A4 纸质练习谱"
+            class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-stone-100 dark:hover:bg-gray-700 transition">
+            🖨️
+          </button>
+        </div>
+      </div>
+
+      <!-- 新增层：6款传奇键盘音色一键胶囊切换栏 + 快速试音键 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-gray-900/75 border border-stone-300/70 dark:border-gray-800">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-400 dark:text-gray-500 mr-0.5">经典音色:</span>
+          <button onclick="selectPreset('dx7')" data-preset="dx7" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1" title="Yamaha DX7 ROM1A #11 双支路 FM 合成 (1:1 玻璃基音 + 1:14 水晶音叉 Tine Bell + 立体声维度合唱)">
+            <span>✨ DX7 E.Piano 1</span>
+          </button>
+          <button onclick="selectPreset('rhodes')" data-preset="rhodes" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1" title="70s Fender Rhodes Suitcase MkI 温暖音叉电钢 + 电子管软饱和 + 左右声道自动摇摆震音">
+            <span>🎹 Rhodes MkI</span>
+          </button>
+          <button onclick="selectPreset('wurli')" data-preset="wurli" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1" title="Wurlitzer 200A 复古簧片电钢 + 5.5Hz 颤音，中频颗粒感强，极易听辨内声部 3-7 导音">
+            <span>🍂 Wurlitzer 200A</span>
+          </button>
+          <button onclick="selectPreset('grand')" data-preset="grand" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1" title="Steinway 原声爵士三角钢琴：多泛音微伸展调律 + 琴槌毛毡瞬态 + 双段共鸣板包络">
+            <span>🎼 Jazz Grand</span>
+          </button>
+          <button onclick="selectPreset('vibes')" data-preset="vibes" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1" title="Modern Jazz Vibraphone 爵士颤音琴：纯净 1x + 4x 泛音 + 5.2Hz 旋转叶片马达颤音">
+            <span>🔮 Vibraphone</span>
+          </button>
+          <button onclick="selectPreset('b3')" data-preset="b3" class="preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1" title="Hammond B3 爵士拉杆风琴 (88 8000 008) + 3rd Harmonic 敲击瞬态 + 轻微 Leslie 旋转调制">
+            <span>🎛️ Hammond B3</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px]">
+          <button onclick="auditionCurrentPreset()" class="px-2.5 py-1 rounded-lg font-bold bg-amber-100/90 hover:bg-amber-200/90 text-amber-900 dark:bg-amber-950/90 dark:hover:bg-amber-900 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800 transition flex items-center gap-1" title="用黄金音区 Cmaj9 和弦立即试听当前音色质感">
+            <span>🔊 试听音色</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 可折叠「🎛️ 音色与混音细节」专业 DSP 控制抽屉 -->
+      <div id="mixerDrawer" class="hidden rounded-xl bg-stone-100/95 dark:bg-gray-900/95 border border-amber-300/70 dark:border-amber-800/70 p-3 shadow-inner space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-200/90 dark:border-gray-800">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white font-extrabold text-[11px]" id="mixerPresetBadge">DX7 E.Piano 1</span>
+            <span id="mixerPresetDesc" class="text-stone-600 dark:text-gray-300 font-medium text-[11px]">
+              80s 传奇双支路 FM 合成：1:1 温润基音 + 1:14 水晶音叉泛音 (Full Tines)，高频自带音区衰减防刺耳
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="resetSynthParamsToPreset()" class="px-2 py-1 rounded-lg bg-white dark:bg-gray-800 border border-stone-300 dark:border-gray-700 hover:bg-stone-200 dark:hover:bg-gray-700 font-semibold text-[11px]">
+              ↺ 恢复此音色最佳默认
+            </button>
+            <button onclick="toggleMixerDrawer()" class="px-2 py-1 rounded-lg bg-stone-200 dark:bg-gray-800 hover:bg-stone-300 font-bold text-[11px]">
+              收起 ▲
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center">
+          <!-- 1. 贝斯音色三态选择 -->
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[11px] text-stone-600 dark:text-gray-300">
+              <span>🎸 低音贝斯音色</span>
+            </div>
+            <select id="bassTypeSelect" onchange="setBassType(this.value)"
+              class="w-full px-2 py-1.5 rounded-lg font-bold bg-white dark:bg-gray-800 border border-stone-300 dark:border-gray-700 text-stone-800 dark:text-gray-200 text-xs">
+              <option value="upright">木贝斯 Upright Bass</option>
+              <option value="fretless">无品电贝斯 Fretless</option>
+              <option value="mute">关闭贝斯 (纯无根音)</option>
+            </select>
+          </div>
+
+          <!-- 2. 触键微琶音 Humanize Strum -->
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[11px] text-stone-600 dark:text-gray-300">
+              <span>🤌 拟真触键琶音</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 bg-white dark:bg-gray-800 p-0.5 rounded-lg border border-stone-300 dark:border-gray-700">
+              <button onclick="setStrumMs(0)" data-strum="0" class="strum-btn py-1 rounded text-[11px] font-bold transition">齐奏 0</button>
+              <button onclick="setStrumMs(14)" data-strum="14" class="strum-btn py-1 rounded text-[11px] font-bold transition">微散14ms</button>
+              <button onclick="setStrumMs(30)" data-strum="30" class="strum-btn py-1 rounded text-[11px] font-bold transition">抒情30ms</button>
+            </div>
+          </div>
+
+          <!-- 3. 明亮度 / FM 音叉感 (Tone / Tine Index) -->
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[11px] text-stone-600 dark:text-gray-300">
+              <span>✨ 音叉/明亮度 (Tone)</span>
+              <span id="valTone" class="font-mono text-amber-700 dark:text-amber-400">68%</span>
+            </div>
+            <input id="sliderTone" type="range" min="10" max="100" value="68" oninput="updateSynthSlider('tone', this.value)" class="w-full cursor-pointer">
+          </div>
+
+          <!-- 4. 立体声维度合唱 (Stereo Dimension Chorus) -->
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[11px] text-stone-600 dark:text-gray-300">
+              <span>🌊 立体声合唱 (Chorus)</span>
+              <span id="valChorus" class="font-mono text-amber-700 dark:text-amber-400">55%</span>
+            </div>
+            <input id="sliderChorus" type="range" min="0" max="100" value="55" oninput="updateSynthSlider('chorus', this.value)" class="w-full cursor-pointer">
+          </div>
+
+          <!-- 5. 空间板式混响 (Low-cut Plate Reverb) -->
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[11px] text-stone-600 dark:text-gray-300">
+              <span>🏛️ 空间混响 (Reverb)</span>
+              <span id="valReverb" class="font-mono text-amber-700 dark:text-amber-400">28%</span>
+            </div>
+            <input id="sliderReverb" type="range" min="0" max="100" value="28" oninput="updateSynthSlider('reverb', this.value)" class="w-full cursor-pointer">
+          </div>
+
+          <!-- 6. 母线主音量 -->
+          <div class="space-y-1">
+            <div class="flex justify-between font-bold text-[11px] text-stone-600 dark:text-gray-300">
+              <span>🔊 主音量 (Master)</span>
+              <span id="valMaster" class="font-mono text-amber-700 dark:text-amber-400">82%</span>
+            </div>
+            <input id="sliderMaster" type="range" min="15" max="100" value="82" oninput="updateSynthSlider('master', this.value)" class="w-full cursor-pointer">
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二层：Swing 律动跟练播放器控制条（全局连播 + BPM + 网格 + 律动 + 贝斯/踩镲 + 节拍灯） -->
+      <div class="rounded-xl bg-stone-200/65 dark:bg-gray-900/90 border border-stone-300/70 dark:border-gray-800 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- 播放主控 + 节拍指示灯 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnGlobalPlay" onclick="toggleGlobalPlay()"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 hover:opacity-90 transition flex items-center gap-1.5 shadow-sm">
+            <span id="globalPlayIcon">▶</span>
+            <span id="globalPlayText">全表跟练</span>
+          </button>
+
+          <!-- 1-2-3-4 动态节拍指示灯 -->
+          <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/80 dark:bg-gray-800/90 border border-stone-300/60 dark:border-gray-700" title="1、3拍低音脉冲，2、4拍爵士踩镲 Hi-Hat">
+            <span id="beatDot1" class="w-4 h-4 rounded-full text-[10px] font-mono font-bold flex items-center justify-center border border-stone-300 dark:border-gray-600 text-stone-500 dark:text-gray-400 transition-all">1</span>
+            <span id="beatDot2" class="w-4 h-4 rounded-full text-[10px] font-mono font-bold flex items-center justify-center border border-teal-400/70 dark:border-teal-700 text-teal-700 dark:text-teal-400 transition-all">2</span>
+            <span id="beatDot3" class="w-4 h-4 rounded-full text-[10px] font-mono font-bold flex items-center justify-center border border-stone-300 dark:border-gray-600 text-stone-500 dark:text-gray-400 transition-all">3</span>
+            <span id="beatDot4" class="w-4 h-4 rounded-full text-[10px] font-mono font-bold flex items-center justify-center border border-teal-400/70 dark:border-teal-700 text-teal-700 dark:text-teal-400 transition-all">4</span>
+          </div>
+
+          <!-- BPM 滑块与微调 -->
+          <div class="flex items-center gap-1.5 bg-white/80 dark:bg-gray-800/90 px-2 py-1 rounded-lg border border-stone-300/60 dark:border-gray-700 text-xs">
+            <button onclick="adjustBpm(-4)" class="w-5 h-5 rounded bg-stone-200/80 dark:bg-gray-700 font-bold hover:bg-stone-300 dark:hover:bg-gray-600">-</button>
+            <span class="font-mono font-bold text-stone-800 dark:text-gray-200 min-w-[56px] text-center"><span id="bpmValue">92</span> BPM</span>
+            <input id="bpmSlider" type="range" min="50" max="160" value="92" oninput="setBpm(this.value)" class="w-16 sm:w-20 cursor-pointer">
+            <button onclick="adjustBpm(4)" class="w-5 h-5 rounded bg-stone-200/80 dark:bg-gray-700 font-bold hover:bg-stone-300 dark:hover:bg-gray-600">+</button>
+          </div>
+        </div>
+
+        <!-- 网格、Swing 律动、贝斯与踩镲开关 -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <!-- 4小节 vs 2小节网格 -->
+          <div class="flex items-center bg-white/80 dark:bg-gray-800 p-0.5 rounded-lg border border-stone-300/60 dark:border-gray-700">
+            <button onclick="setBarGrid(4)" data-grid="4" class="grid-btn px-2 py-1 rounded-md font-semibold transition">4小节 (4拍/和弦)</button>
+            <button onclick="setBarGrid(2)" data-grid="2" class="grid-btn px-2 py-1 rounded-md font-semibold transition">2小节标准 (2拍)</button>
+          </div>
+
+          <!-- 正拍长音 vs Charleston 爵士切分 -->
+          <div class="flex items-center bg-white/80 dark:bg-gray-800 p-0.5 rounded-lg border border-stone-300/60 dark:border-gray-700">
+            <button onclick="setCompFeel('block')" data-feel="block" class="feel-btn px-2 py-1 rounded-md font-semibold transition">正拍齐奏</button>
+            <button onclick="setCompFeel('charleston')" data-feel="charleston" class="feel-btn px-2 py-1 rounded-md font-semibold transition" title="真实 62% Swing 三连音切分与反拍提前抢进">🎷 Charleston 切分</button>
+          </div>
+
+          <!-- 低音贝斯根音循环切换（木贝斯 / 无品电贝斯 / 关） -->
+          <button id="btnBassAudio" onclick="cycleBassAudio()" title="点击循环切换：木贝斯 Upright → 无品电贝斯 Fretless → 关闭贝斯"
+            class="px-2.5 py-1 rounded-lg font-semibold border transition flex items-center gap-1">
+            <span>🎸 贝斯:</span>
+            <span id="bassStatusText">木贝斯</span>
+          </button>
+
+          <!-- 2 & 4 拍踩镲开关 -->
+          <button id="btnHiHat" onclick="toggleHiHat()" title="爵士标准 2 & 4 拍 Hi-Hat 踩镲节拍律动"
+            class="px-2.5 py-1 rounded-lg font-semibold border transition flex items-center gap-1">
+            <span>🥁 2&4 踩镲:</span>
+            <span id="hihatStatusText">开</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 第三层：把位模式 + 转调路径 + V13/V7alt 变色 + 左右手指法 + 谱面视图工具 -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 pt-0.5">
+        <!-- 左侧：4种把位视图 Tabs + 转调路径选择 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-0.5 bg-stone-200/75 dark:bg-gray-900 p-1 rounded-xl border border-stone-300/50 dark:border-gray-800">
+            <button onclick="setVoicingMode('A')" data-mode="A" class="mode-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+              Side A <span class="font-normal opacity-80">· 3音起</span>
+            </button>
+            <button onclick="setVoicingMode('B')" data-mode="B" class="mode-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+              Side B <span class="font-normal opacity-80">· 7音起</span>
+            </button>
+            <button onclick="setVoicingMode('ALT')" data-mode="ALT" class="mode-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+              ★ In The Pocket <span class="font-normal opacity-85">A/B交替</span>
+            </button>
+            <button onclick="setVoicingMode('BOTH')" data-mode="BOTH" class="mode-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all">
+              双面对照
+            </button>
+          </div>
+
+          <!-- 转调路径选择器 -->
+          <div class="flex items-center gap-1">
+            <select id="pathSelect" onchange="setPathMode(this.value)"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-gray-800 border border-stone-300 dark:border-gray-700 text-stone-800 dark:text-gray-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="circle4">路径：四度圈 (C→F→B♭…)</option>
+              <option value="wholeStep">路径：全音下行 (Tune Up 路径)</option>
+              <option value="chromatic">路径：半音下行 (C→B→B♭…)</option>
+              <option value="random">路径：🎲 随机打乱抽查</option>
+            </select>
+            <button id="btnReshuffle" onclick="reshuffleRandomKeys()"
+              class="hidden px-2 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-700 hover:bg-amber-200 transition">
+              ↻ 洗牌
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧：属和弦 V13/V7alt 色彩 + 左右手指法 + 字号/盲练/琴键/轨迹 -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <!-- V13 / V7alt 变色开关 -->
+          <div class="flex items-center bg-stone-200/70 dark:bg-gray-800/90 p-0.5 rounded-lg border border-stone-300/60 dark:border-gray-700" title="一键将自然属十三 V13 切换为暗色变化属和弦 V7alt">
+            <button onclick="setDomColor('nat')" data-dom="nat" class="dom-btn px-2 py-1 rounded-md font-bold transition">V13 自然</button>
+            <button onclick="setDomColor('b9b13')" data-dom="b9b13" class="dom-btn px-2 py-1 rounded-md font-bold transition">V7(♭9♭13)</button>
+            <button onclick="setDomColor('s9b13')" data-dom="s9b13" class="dom-btn px-2 py-1 rounded-md font-bold transition">V7(♯9♭13)</button>
+          </div>
+
+          <!-- 右手过渡 / 左手实战伴奏指法层 -->
+          <div class="flex items-center bg-stone-200/70 dark:bg-gray-800/90 p-0.5 rounded-lg border border-stone-300/60 dark:border-gray-700" title="切换右手入门练习指法与左手实战伴奏指法">
+            <button onclick="setHandMode('RH')" data-hand="RH" class="hand-btn px-2 py-1 rounded-md font-semibold transition">右手 RH</button>
+            <button onclick="setHandMode('LH')" data-hand="LH" class="hand-btn px-2 py-1 rounded-md font-semibold transition">左手实战 LH</button>
+            <button onclick="setHandMode('OFF')" data-hand="OFF" class="hand-btn px-1.5 py-1 rounded-md font-semibold transition">无指法</button>
+          </div>
+
+          <!-- 字号缩放 -->
+          <div class="flex items-center bg-stone-200/70 dark:bg-gray-800/90 p-0.5 rounded-lg border border-stone-300/60 dark:border-gray-700">
+            <button onclick="setFontSize('standard')" data-size="standard" class="size-btn px-1.5 py-1 rounded-md font-semibold transition">标准</button>
+            <button onclick="setFontSize('large')" data-size="large" class="size-btn px-1.5 py-1 rounded-md font-semibold transition">大</button>
+            <button onclick="setFontSize('xlarge')" data-size="xlarge" class="size-btn px-1.5 py-1 rounded-md font-semibold transition">特大</button>
+          </div>
+
+          <!-- 琴键图 / 声部轨迹 / 盲练 -->
+          <button id="btnMiniKbd" onclick="toggleMiniKbd()" class="px-2 py-1 rounded-lg font-semibold border transition" title="在卡片底部内嵌带 C4 中央C 与 E3–C5 黄金区标注的琴键图">
+            🎹 琴键图
+          </button>
+          <button id="btnVoiceLead" onclick="toggleVoiceLead()" class="px-2 py-1 rounded-lg font-semibold border transition" title="显示每个音相对前一和弦的保持 ● 或下行 ↓½ / ↓1 轨迹">
+            ↓ 轨迹
+          </button>
+          <button id="btnBlindMode" onclick="toggleBlindMode()" class="px-2 py-1 rounded-lg font-semibold border transition" title="隐藏音名只看级数盲弹，点击单张卡片临时偷看">
+            🎯 盲练
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- 主体乐谱区 -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4">
+
+    <!-- 动态乐理提示横幅（当激活 全音下行 / V7alt / 盲练模式 时智能提示核心秘诀） -->
+    <div id="smartTipBanner" class="no-print space-y-2 mb-4"></div>
+
+    <!-- 把位级数公式与色彩图例面板 -->
+    <section id="formulaBanner" class="no-print mb-5 rounded-2xl border border-paper-border dark:border-night-border bg-white dark:bg-night-card p-3.5 sm:p-4 shadow-sm">
+      <!-- 动态渲染公式与图例 -->
+    </section>
+
+    <!-- 12调和弦行容器 -->
+    <div id="sheetsContainer" class="space-y-7">
+      <!-- 动态渲染 12 调卡片 -->
+    </div>
+
+    <!-- 底部专业爵士练习方法论备忘 -->
+    <section class="no-print mt-10 rounded-2xl border border-paper-border dark:border-night-border bg-stone-100/90 dark:bg-night-card/70 p-4 sm:p-5 text-xs sm:text-sm text-stone-600 dark:text-gray-400 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <h3 class="font-bold text-stone-900 dark:text-gray-100 mb-1 flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[11px]">阶段 1 → 2</span>
+          <span>从「右手过渡」到「左手实战接管」</span>
+        </h3>
+        <p class="leading-relaxed">
+          初期用<strong>左手弹根音 + 右手弹四声部（RH指法）</strong>帮耳朵建立 9、13 延伸音的复合音响；熟练后请切换至<strong>「左手实战 LH」</strong>并开启网页<strong>🎸贝斯根音 + 🥁2&4踩镲</strong>，由左手独立在中央 C 附近盲抓这套把位，腾出右手即兴 Solo。
+        </p>
+      </div>
+      <div>
+        <h3 class="font-bold text-stone-900 dark:text-gray-100 mb-1 flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-teal-600 text-white text-[11px]">声学铁律</span>
+          <span>死守 E3–C5 黄金音区与 A/B 交替</span>
+        </h3>
+        <p class="leading-relaxed">
+          无根音 Voicing 含二度摩擦音，最低音跌破 <strong>E3</strong> 会浑浊并与贝斯频段打架，最高音越过 <strong>C5</strong> 会单薄并侵占旋律区。单把位练熟手型后，务必在<strong>「★ 实战黄金区 A/B交替」</strong>下把双手锁死在 <strong>C4（中央C）</strong>两侧。
+        </p>
+      </div>
+      <div>
+        <h3 class="font-bold text-stone-900 dark:text-gray-100 mb-1 flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[11px]">色彩进阶</span>
+          <span>导音骨架解耦与 V7alt 暗色解决</span>
+        </h3>
+        <p class="leading-relaxed">
+          切换顶部 <strong>V7(♭9♭13) / V7(♯9♭13)</strong> 观察：属和弦的 <strong>3 音与 ♭7 音骨架纹丝不动</strong>，仅仅把 9 和 13 音半音移动，就能在大调 2-5-1 中制造极具戏剧张力的暗色解决，并直接打通小调 2-5-1。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部可折叠实时大钢琴键盘 (C2–C6，标注黄金音区 E3–C5 与 C4 锚点) -->
+  <aside id="livePianoDrawer" class="no-print fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-night-card/95 backdrop-blur-md border-t border-stone-300 dark:border-gray-700 shadow-2xl transition-transform duration-300 translate-y-full">
+    <div class="max-w-6xl mx-auto px-4 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-stone-400 dark:text-gray-500">全景实时键盘 (C2–C6)</span>
+          <div id="liveChordInfo" class="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-400">
+            点击任意和弦卡片或启动跟练，实时观察贝斯根音与 E3–C5 黄金区声部分布
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center gap-2.5 text-[11px] text-stone-500 dark:text-gray-400">
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-stone-700 dark:bg-stone-400 inline-block"></i>贝斯根音</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></i>3音导音</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-teal-500 inline-block"></i>7/6音导音</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></i>5/9/13自然延伸</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i>♭9/♯9/♭13变化音</span>
+          </div>
+          <button onclick="toggleLivePianoBar()" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200 dark:bg-gray-800 hover:bg-stone-300 dark:hover:bg-gray-700 font-bold">
+            收起 ✕
+          </button>
+        </div>
+      </div>
+      <div id="fullKeyboardSvgWrap" class="w-full overflow-x-auto pb-1"></div>
+    </div>
+  </aside>
+
+  <!-- ⚡ 3秒闪卡盲测抽查模式（沉浸式大屏谱架弹窗） -->
+  <div id="flashcardModal" class="hidden no-print fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-5xl rounded-3xl bg-paper-light dark:bg-night-card border border-stone-300 dark:border-gray-700 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+      <!-- 弹窗顶栏设置 -->
+      <div class="px-5 py-3.5 bg-white dark:bg-gray-900/90 border-b border-paper-border dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">⚡</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-stone-900 dark:text-white">POCKET CHANGES · Woodshed 闪卡抽查</h2>
+          <span id="fcCounterBadge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+            第 1 题
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <!-- 倒计时档位 -->
+          <div class="flex items-center bg-stone-200/75 dark:bg-gray-800 p-0.5 rounded-lg">
+            <button onclick="setFcTimerSec(3)" data-fcsec="3" class="fc-sec-btn px-2 py-1 rounded-md font-bold">3秒</button>
+            <button onclick="setFcTimerSec(5)" data-fcsec="5" class="fc-sec-btn px-2 py-1 rounded-md font-bold">5秒</button>
+            <button onclick="setFcTimerSec(8)" data-fcsec="8" class="fc-sec-btn px-2 py-1 rounded-md font-bold">8秒</button>
+            <button onclick="setFcTimerSec(0)" data-fcsec="0" class="fc-sec-btn px-2 py-1 rounded-md font-bold">手动翻牌</button>
+          </div>
+
+          <!-- 把位抽查范围 -->
+          <select id="fcPoolSelect" onchange="setFcPool(this.value)"
+            class="px-2 py-1 rounded-lg font-bold bg-stone-200/75 dark:bg-gray-800 text-stone-800 dark:text-gray-200">
+            <option value="mix">A + B 随机混合</option>
+            <option value="A">仅抽查 Type A (3音起)</option>
+            <option value="B">仅抽查 Type B (7音起)</option>
+          </select>
+
+          <!-- 揭晓自动发声 -->
+          <button id="btnFcAutoPlay" onclick="toggleFcAutoPlay()"
+            class="px-2.5 py-1 rounded-lg font-bold border transition">
+            🔊 揭晓发声: 开
+          </button>
+
+          <!-- 自动下一题 -->
+          <button id="btnFcAutoNext" onclick="toggleFcAutoNext()"
+            class="px-2.5 py-1 rounded-lg font-bold border transition">
+            ⏭ 自动下一题: 关
+          </button>
+
+          <button onclick="closeFlashcardModal()" class="ml-1 px-2.5 py-1 rounded-lg bg-stone-200 dark:bg-gray-800 hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-950 dark:hover:text-rose-300 font-extrabold transition">
+            关闭 ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 倒计时进度条 -->
+      <div class="w-full h-2 bg-stone-200 dark:bg-gray-800 overflow-hidden">
+        <div id="fcProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-100" style="width: 100%"></div>
+      </div>
+
+      <!-- 闪卡主体内容区 -->
+      <div class="p-5 sm:p-7 overflow-y-auto flex-1 flex flex-col justify-between gap-6">
+        <!-- 题目大字区 -->
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-stone-200/80 dark:bg-gray-800 text-stone-700 dark:text-gray-300">
+            <span id="fcPromptHint">请在真钢琴 E3–C5 黄金音区抓出以下四步进行</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <span id="fcKeyTitle" class="text-4xl sm:text-6xl font-serif font-extrabold text-stone-900 dark:text-white tracking-tight">E♭ 大调</span>
+            <span id="fcTypeBadge" class="px-3.5 py-1.5 rounded-2xl text-base sm:text-xl font-extrabold bg-amber-600 text-white shadow-sm">
+              Type A (3音起手)
+            </span>
+          </div>
+          <p id="fcChordSymbolsLine" class="text-base sm:text-xl font-bold text-stone-600 dark:text-gray-300 tracking-wide pt-1">
+            Fm9 → B♭13 → E♭maj9 → E♭6/9
+          </p>
+        </div>
+
+        <!-- 答案卡片展示区（倒计时期间遮罩，揭晓后完整展示 4 张和弦卡 + C4 琴键图） -->
+        <div id="fcAnswerArea" class="min-h-[210px] flex items-center justify-center">
+          <!-- 动态渲染遮罩或揭晓后的4张卡片 -->
+        </div>
+
+        <!-- 底部大号操作按钮（支持键盘快捷键） -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-200 dark:border-gray-800">
+          <div class="text-xs text-stone-500 dark:text-gray-400">
+            快捷键：<kbd class="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-gray-800 font-mono font-bold">Space 空格</kbd> 立即揭晓 / 下一题 · <kbd class="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-gray-800 font-mono font-bold">R</kbd> 重播和声
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="replayFlashcardAudio()" class="px-4 py-2.5 rounded-xl text-sm font-bold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-stone-100 dark:hover:bg-gray-700 transition">
+              🔊 试听和声 (R)
+            </button>
+            <button id="btnFcAction" onclick="handleFcPrimaryAction()"
+              class="px-6 py-2.5 rounded-xl text-sm font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-md transition">
+              立即揭晓答案 (Space)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 音乐理论常量、指法映射与 12 调大调 2-5-1 无根音和弦核心数据库
+    // =========================================================================
+    const PITCH_CLASS_MAP = {
+      'C': 0, 'B♯': 0,
+      'C♯': 1, 'D♭': 1,
+      'D': 2, 'C♯♯': 2, 'E♭♭': 2,
+      'D♯': 3, 'E♭': 3,
+      'E': 4, 'F♭': 4,
+      'F': 5, 'E♯': 5,
+      'F♯': 6, 'G♭': 6,
+      'G': 7, 'F♯♯': 7, 'A♭♭': 7,
+      'G♯': 8, 'A♭': 8,
+      'A': 9, 'G♯♯': 9, 'B♭♭': 9,
+      'A♯': 10, 'B♭': 10,
+      'B': 11, 'C♭': 11
+    };
+
+    // 特殊白键等音提示（降低看谱大脑转换负担）
+    const ENHARMONIC_WHITE_HINT = {
+      'C♭': '(=B)',
+      'F♭': '(=E)',
+      'E♯': '(=F)',
+      'B♯': '(=C)'
+    };
+
+    const STAGE_ROMANS = ['II', 'V', 'I', 'I'];
+
+    // 右手入门练习 (RH) 与 左手实战伴奏 (LH) 四声部指法表（音符由低到高）
+    const FINGERINGS = {
+      RH: {
+        A: [
+          ['1', '2', '4', '5'],
+          ['1', '2', '3', '5'],
+          ['1', '2', '4', '5'],
+          ['1', '2', '3', '5']
+        ],
+        B: [
+          ['1', '2', '3', '5'],
+          ['1', '2', '3', '5'],
+          ['1', '2', '3', '5'],
+          ['1', '2', '3', '5']
+        ]
+      },
+      LH: {
+        A: [
+          ['5', '3', '2', '1'],
+          ['5', '3', '2', '1'],
+          ['5', '3', '2', '1'],
+          ['5', '3', '2', '1']
+        ],
+        B: [
+          ['5', '3', '2', '1'],
+          ['5', '3', '2', '1'],
+          ['5', '3', '2', '1'],
+          ['5', '3', '2', '1']
+        ]
+      }
+    };
+
+    // 按四度圈排列的 12 大调标准数据（以 Type A 由低到高音名为基准，Type B 自动按 [2,3,0,1] 对称转位生成）
+    const KEYS_DATA_CIRCLE4 = [
+      {
+        num: '01', key: 'C', roots: ['D', 'G', 'C', 'C'],
+        ii: { name: 'Dm9', notesA: ['F', 'A', 'C', 'E'] },
+        v: {
+          nat:   { name: 'G13',        notesA: ['F', 'A', 'B', 'E'] },
+          b9b13: { name: 'G7(♭9♭13)',  notesA: ['F', 'A♭', 'B', 'E♭'] },
+          s9b13: { name: 'G7(♯9♭13)',  notesA: ['F', 'A♯', 'B', 'E♭'] }
+        },
+        imaj9: { name: 'Cmaj9', notesA: ['E', 'G', 'B', 'D'] },
+        i69:   { name: 'C6/9',  notesA: ['E', 'G', 'A', 'D'] }
+      },
+      {
+        num: '02', key: 'F', roots: ['G', 'C', 'F', 'F'],
+        ii: { name: 'Gm9', notesA: ['B♭', 'D', 'F', 'A'] },
+        v: {
+          nat:   { name: 'C13',        notesA: ['B♭', 'D', 'E', 'A'] },
+          b9b13: { name: 'C7(♭9♭13)',  notesA: ['B♭', 'D♭', 'E', 'A♭'] },
+          s9b13: { name: 'C7(♯9♭13)',  notesA: ['B♭', 'D♯', 'E', 'A♭'] }
+        },
+        imaj9: { name: 'Fmaj9', notesA: ['A', 'C', 'E', 'G'] },
+        i69:   { name: 'F6/9',  notesA: ['A', 'C', 'D', 'G'] }
+      },
+      {
+        num: '03', key: 'B♭', roots: ['C', 'F', 'B♭', 'B♭'],
+        ii: { name: 'Cm9', notesA: ['E♭', 'G', 'B♭', 'D'] },
+        v: {
+          nat:   { name: 'F13',        notesA: ['E♭', 'G', 'A', 'D'] },
+          b9b13: { name: 'F7(♭9♭13)',  notesA: ['E♭', 'G♭', 'A', 'D♭'] },
+          s9b13: { name: 'F7(♯9♭13)',  notesA: ['E♭', 'G♯', 'A', 'D♭'] }
+        },
+        imaj9: { name: 'B♭maj9', notesA: ['D', 'F', 'A', 'C'] },
+        i69:   { name: 'B♭6/9',  notesA: ['D', 'F', 'G', 'C'] }
+      },
+      {
+        num: '04', key: 'E♭', roots: ['F', 'B♭', 'E♭', 'E♭'],
+        ii: { name: 'Fm9', notesA: ['A♭', 'C', 'E♭', 'G'] },
+        v: {
+          nat:   { name: 'B♭13',       notesA: ['A♭', 'C', 'D', 'G'] },
+          b9b13: { name: 'B♭7(♭9♭13)', notesA: ['A♭', 'C♭', 'D', 'G♭'] },
+          s9b13: { name: 'B♭7(♯9♭13)', notesA: ['A♭', 'C♯', 'D', 'G♭'] }
+        },
+        imaj9: { name: 'E♭maj9', notesA: ['G', 'B♭', 'D', 'F'] },
+        i69:   { name: 'E♭6/9',  notesA: ['G', 'B♭', 'C', 'F'] }
+      },
+      {
+        num: '05', key: 'A♭', roots: ['B♭', 'E♭', 'A♭', 'A♭'],
+        ii: { name: 'B♭m9', notesA: ['D♭', 'F', 'A♭', 'C'] },
+        v: {
+          nat:   { name: 'E♭13',       notesA: ['D♭', 'F', 'G', 'C'] },
+          b9b13: { name: 'E♭7(♭9♭13)', notesA: ['D♭', 'F♭', 'G', 'C♭'] },
+          s9b13: { name: 'E♭7(♯9♭13)', notesA: ['D♭', 'F♯', 'G', 'C♭'] }
+        },
+        imaj9: { name: 'A♭maj9', notesA: ['C', 'E♭', 'G', 'B♭'] },
+        i69:   { name: 'A♭6/9',  notesA: ['C', 'E♭', 'F', 'B♭'] }
+      },
+      {
+        num: '06', key: 'D♭', roots: ['E♭', 'A♭', 'D♭', 'D♭'],
+        ii: { name: 'E♭m9', notesA: ['G♭', 'B♭', 'D♭', 'F'] },
+        v: {
+          nat:   { name: 'A♭13',       notesA: ['G♭', 'B♭', 'C', 'F'] },
+          b9b13: { name: 'A♭7(♭9♭13)', notesA: ['G♭', 'A', 'C', 'E'] },
+          s9b13: { name: 'A♭7(♯9♭13)', notesA: ['G♭', 'B', 'C', 'E'] }
+        },
+        imaj9: { name: 'D♭maj9', notesA: ['F', 'A♭', 'C', 'E♭'] },
+        i69:   { name: 'D♭6/9',  notesA: ['F', 'A♭', 'B♭', 'E♭'] }
+      },
+      {
+        num: '07', key: 'G♭', subHint: '=F♯', roots: ['A♭', 'D♭', 'G♭', 'G♭'],
+        ii: { name: 'A♭m9', notesA: ['C♭', 'E♭', 'G♭', 'B♭'] },
+        v: {
+          nat:   { name: 'D♭13',       notesA: ['C♭', 'E♭', 'F', 'B♭'] },
+          b9b13: { name: 'D♭7(♭9♭13)', notesA: ['C♭', 'D', 'F', 'A'] },
+          s9b13: { name: 'D♭7(♯9♭13)', notesA: ['C♭', 'E', 'F', 'A'] }
+        },
+        imaj9: { name: 'G♭maj9', notesA: ['B♭', 'D♭', 'F', 'A♭'] },
+        i69:   { name: 'G♭6/9',  notesA: ['B♭', 'D♭', 'E♭', 'A♭'] }
+      },
+      {
+        num: '08', key: 'B', roots: ['C♯', 'F♯', 'B', 'B'],
+        ii: { name: 'C♯m9', notesA: ['E', 'G♯', 'B', 'D♯'] },
+        v: {
+          nat:   { name: 'F♯13',       notesA: ['E', 'G♯', 'A♯', 'D♯'] },
+          b9b13: { name: 'F♯7(♭9♭13)', notesA: ['E', 'G', 'A♯', 'D'] },
+          s9b13: { name: 'F♯7(♯9♭13)', notesA: ['E', 'A', 'A♯', 'D'] }
+        },
+        imaj9: { name: 'Bmaj9', notesA: ['D♯', 'F♯', 'A♯', 'C♯'] },
+        i69:   { name: 'B6/9',  notesA: ['D♯', 'F♯', 'G♯', 'C♯'] }
+      },
+      {
+        num: '09', key: 'E', roots: ['F♯', 'B', 'E', 'E'],
+        ii: { name: 'F♯m9', notesA: ['A', 'C♯', 'E', 'G♯'] },
+        v: {
+          nat:   { name: 'B13',        notesA: ['A', 'C♯', 'D♯', 'G♯'] },
+          b9b13: { name: 'B7(♭9♭13)',  notesA: ['A', 'C', 'D♯', 'G'] },
+          s9b13: { name: 'B7(♯9♭13)',  notesA: ['A', 'D', 'D♯', 'G'] }
+        },
+        imaj9: { name: 'Emaj9', notesA: ['G♯', 'B', 'D♯', 'F♯'] },
+        i69:   { name: 'E6/9',  notesA: ['G♯', 'B', 'C♯', 'F♯'] }
+      },
+      {
+        num: '10', key: 'A', roots: ['B', 'E', 'A', 'A'],
+        ii: { name: 'Bm9', notesA: ['D', 'F♯', 'A', 'C♯'] },
+        v: {
+          nat:   { name: 'E13',        notesA: ['D', 'F♯', 'G♯', 'C♯'] },
+          b9b13: { name: 'E7(♭9♭13)',  notesA: ['D', 'F', 'G♯', 'C'] },
+          s9b13: { name: 'E7(♯9♭13)',  notesA: ['D', 'G', 'G♯', 'C'] }
+        },
+        imaj9: { name: 'Amaj9', notesA: ['C♯', 'E', 'G♯', 'B'] },
+        i69:   { name: 'A6/9',  notesA: ['C♯', 'E', 'F♯', 'B'] }
+      },
+      {
+        num: '11', key: 'D', roots: ['E', 'A', 'D', 'D'],
+        ii: { name: 'Em9', notesA: ['G', 'B', 'D', 'F♯'] },
+        v: {
+          nat:   { name: 'A13',        notesA: ['G', 'B', 'C♯', 'F♯'] },
+          b9b13: { name: 'A7(♭9♭13)',  notesA: ['G', 'B♭', 'C♯', 'F'] },
+          s9b13: { name: 'A7(♯9♭13)',  notesA: ['G', 'C', 'C♯', 'F'] }
+        },
+        imaj9: { name: 'Dmaj9', notesA: ['F♯', 'A', 'C♯', 'E'] },
+        i69:   { name: 'D6/9',  notesA: ['F♯', 'A', 'B', 'E'] }
+      },
+      {
+        num: '12', key: 'G', roots: ['A', 'D', 'G', 'G'],
+        ii: { name: 'Am9', notesA: ['C', 'E', 'G', 'B'] },
+        v: {
+          nat:   { name: 'D13',        notesA: ['C', 'E', 'F♯', 'B'] },
+          b9b13: { name: 'D7(♭9♭13)',  notesA: ['C', 'E♭', 'F♯', 'B♭'] },
+          s9b13: { name: 'D7(♯9♭13)',  notesA: ['C', 'F', 'F♯', 'B♭'] }
+        },
+        imaj9: { name: 'Gmaj9', notesA: ['B', 'D', 'F♯', 'A'] },
+        i69:   { name: 'G6/9',  notesA: ['B', 'D', 'E', 'A'] }
+      }
+    ];
+
+    // 第 07 调 F♯ 等音记谱覆盖数据
+    const FSHARP_KEY_OVERRIDE = {
+      num: '07', key: 'F♯', subHint: '=G♭', roots: ['G♯', 'C♯', 'F♯', 'F♯'],
+      ii: { name: 'G♯m9', notesA: ['B', 'D♯', 'F♯', 'A♯'] },
+      v: {
+        nat:   { name: 'C♯13',       notesA: ['B', 'D♯', 'E♯', 'A♯'] },
+        b9b13: { name: 'C♯7(♭9♭13)', notesA: ['B', 'D', 'E♯', 'A'] },
+        s9b13: { name: 'C♯7(♯9♭13)', notesA: ['B', 'E', 'E♯', 'A'] }
+      },
+      imaj9: { name: 'F♯maj9', notesA: ['A♯', 'C♯', 'E♯', 'G♯'] },
+      i69:   { name: 'F♯6/9',  notesA: ['A♯', 'C♯', 'D♯', 'G♯'] }
+    };
+
+    function getDegreesForType(type, domColor = 'nat') {
+      const vDegA = domColor === 'nat'
+        ? ['♭7', '9', '3', '13']
+        : (domColor === 'b9b13' ? ['♭7', '♭9', '3', '♭13'] : ['♭7', '♯9', '3', '♭13']);
+
+      const matrixA = [
+        ['♭3', '5', '♭7', '9'],
+        vDegA,
+        ['3', '5', '7', '9'],
+        ['3', '5', '6', '9']
+      ];
+      if (type === 'A') return matrixA;
+      return matrixA.map(a => [a[2], a[3], a[0], a[1]]);
+    }
+
+    function getVoiceMotionsForType(type, domColor = 'nat') {
+      let vMotionA, iMotionA;
+      if (domColor === 'nat') {
+        vMotionA = ['keep', 'keep', 'half', 'keep'];
+        iMotionA = ['half', 'whole', 'keep', 'whole'];
+      } else if (domColor === 'b9b13') {
+        vMotionA = ['keep', 'half', 'half', 'half'];
+        iMotionA = ['half', 'half', 'keep', 'half'];
+      } else {
+        vMotionA = ['keep', 'up_half', 'half', 'half'];
+        iMotionA = ['half', 'm3', 'keep', 'half'];
+      }
+
+      const motionsA = [
+        [null, null, null, null],
+        vMotionA,
+        iMotionA,
+        ['keep', 'keep', 'whole', 'keep']
+      ];
+      if (type === 'A') return motionsA;
+      return motionsA.map(m => [m[2], m[3], m[0], m[1]]);
+    }
+
+    function getResolvedKeyData(keyIdx) {
+      const raw = (keyIdx === 6 && state.useFSharp) ? FSHARP_KEY_OVERRIDE : KEYS_DATA_CIRCLE4[keyIdx];
+      const vChord = raw.v[state.domColor] || raw.v.nat;
+      return {
+        idx: keyIdx,
+        num: raw.num,
+        key: raw.key,
+        subHint: raw.subHint || '',
+        roots: raw.roots,
+        chords: [raw.ii, vChord, raw.imaj9, raw.i69]
+      };
+    }
+
+    // =========================================================================
+    // 2. 全局练琴状态、音色预设表与 LocalStorage 持久化
+    // =========================================================================
+    const SYNTH_PRESETS = {
+      dx7: {
+        name: 'DX7 E.Piano 1',
+        desc: '80s 传奇双支路 FM 合成 (Yamaha DX7 ROM1A #11)：1:1 温润玻璃感基音 + 1:14 水晶音叉泛音，高频音区自动柔化补偿',
+        tone: 68, chorus: 58, reverb: 30, strumMs: 14
+      },
+      rhodes: {
+        name: 'Rhodes MkI Suitcase',
+        desc: '70s 经典音叉电钢：温润偶次谐波 + 7×f 敲击瞬态 + 电子管微饱和 (Tube Bark) + Suitcase 3.8Hz 左右立体声摇摆震音',
+        tone: 62, chorus: 24, reverb: 26, strumMs: 14
+      },
+      wurli: {
+        name: 'Wurlitzer 200A',
+        desc: '复古簧片电钢：丰富奇次谐波经动态包络低通滤波 + 5.5Hz 经典振幅颤音，中频颗粒感强，极易听辨内声部 3-7 导音',
+        tone: 64, chorus: 15, reverb: 22, strumMs: 14
+      },
+      grand: {
+        name: 'Steinway Jazz Grand',
+        desc: '原声爵士三角钢琴：多泛音微伸展调律 (Stretched Tuning) + 琴槌毛毡低通瞬态 + 双段共鸣板自然衰减包络',
+        tone: 65, chorus: 8, reverb: 32, strumMs: 14
+      },
+      vibes: {
+        name: 'Jazz Vibraphone',
+        desc: '现代爵士颤音琴：纯净基频 + 标志性 4.0× 铝板泛音 + 软槌瞬态 + 5.2Hz 马达旋转叶片颤音，听辨小二度摩擦极度通透',
+        tone: 60, chorus: 22, reverb: 38, strumMs: 14
+      },
+      b3: {
+        name: 'Hammond B3 Organ',
+        desc: '传奇爵士拉杆风琴 (88 8000 008 配比) + 经典三倍频 (2⅔\') 短促敲击 Percussion + 柔和 Leslie 旋转扬声器合唱空间感',
+        tone: 66, chorus: 48, reverb: 26, strumMs: 0
+      }
+    };
+
+    const state = {
+      voicingMode: 'A',         // 'A' | 'B' | 'ALT' | 'BOTH'
+      pathMode: 'circle4',      // 'circle4' | 'wholeStep' | 'chromatic' | 'random'
+      randomOrder: [0,1,2,3,4,5,6,7,8,9,10,11],
+      domColor: 'nat',          // 'nat' | 'b9b13' | 's9b13'
+      handMode: 'RH',           // 'RH' | 'LH' | 'OFF'
+      fontSize: 'standard',     // 'standard' | 'large' | 'xlarge'
+      showMiniKbd: true,        // 默认开启带 C4 锚点的黄金音区琴键图
+      showVoiceLead: true,      // 默认开启声部保持/下行轨迹标记
+      blindMode: false,         // 级数盲练开关
+      revealedCards: new Set(),
+      useFSharp: false,
+      darkMode: false,
+      livePianoOpen: false,
+      mixerOpen: false,
+
+      // 合成器音色与母线混音工作台状态（默认选中传奇 DX7 E.Piano 1）
+      synthPreset: 'dx7',       // 'dx7' | 'rhodes' | 'wurli' | 'grand' | 'vibes' | 'b3'
+      bassType: 'upright',      // 'upright' | 'fretless' | 'mute'
+      playWithBass: true,       // 与 bassType !== 'mute' 联动兼容
+      strumMs: 14,              // 0 | 14 | 30 (拟真触键微琶音毫秒)
+      tone: 68,                 // 10..100 明亮度 / FM Tine 调制深度
+      chorusMix: 58,            // 0..100 立体声维度合唱深度
+      reverbMix: 30,            // 0..100 低切板式混响干湿比
+      masterVol: 82,            // 15..100 主音量
+
+      // 音频与 Swing 律动跟练器参数
+      bpm: 92,
+      barGrid: 4,               // 4 (每和弦4拍) | 2 (2小节标准：每和弦2拍)
+      compFeel: 'charleston',   // 'block' | 'charleston'
+      playHiHat: true,          // 默认开启 2 & 4 拍爵士踩镲
+      manualOctaveShift: {},    // 用户对单行调性的手动八度微调 { `${keyIdx}-${type}`: -1 | 0 | 1 }
+
+      // 闪卡盲测状态
+      fcOpen: false,
+      fcTimerSec: 3,
+      fcPool: 'mix',
+      fcAutoPlay: true,
+      fcAutoNext: false,
+      fcCount: 0,
+      fcCurrent: null,          // { keyIdx, type }
+      fcRevealed: false
+    };
+
+    function loadSavedPreferences() {
+      try {
+        const raw = localStorage.getItem('jazz251_pro_prefs_v3');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        const keys = [
+          'voicingMode','pathMode','domColor','handMode','fontSize',
+          'showMiniKbd','showVoiceLead','useFSharp','darkMode',
+          'synthPreset','bassType','strumMs','tone','chorusMix','reverbMix','masterVol',
+          'bpm','barGrid','compFeel','playHiHat','fcTimerSec','fcPool','fcAutoPlay'
+        ];
+        keys.forEach(k => {
+          if (saved[k] !== undefined) state[k] = saved[k];
+        });
+        state.playWithBass = state.bassType !== 'mute';
+      } catch (e) {}
+    }
+
+    function savePreferences() {
+      try {
+        const toSave = {
+          voicingMode: state.voicingMode,
+          pathMode: state.pathMode,
+          domColor: state.domColor,
+          handMode: state.handMode,
+          fontSize: state.fontSize,
+          showMiniKbd: state.showMiniKbd,
+          showVoiceLead: state.showVoiceLead,
+          useFSharp: state.useFSharp,
+          darkMode: state.darkMode,
+          synthPreset: state.synthPreset,
+          bassType: state.bassType,
+          strumMs: state.strumMs,
+          tone: state.tone,
+          chorusMix: state.chorusMix,
+          reverbMix: state.reverbMix,
+          masterVol: state.masterVol,
+          bpm: state.bpm,
+          barGrid: state.barGrid,
+          compFeel: state.compFeel,
+          playHiHat: state.playHiHat,
+          fcTimerSec: state.fcTimerSec,
+          fcPool: state.fcPool,
+          fcAutoPlay: state.fcAutoPlay
+        };
+        localStorage.setItem('jazz251_pro_prefs_v3', JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. 专业级多架构 Web Audio 合成器与防浑浊母线引擎（零外部音频依赖）
+    //    信号总线：Voices (微立体声分布 + 换和弦90ms平滑阻尼释放)
+    //      -> 干声 + Stereo Dimension Chorus (双延迟线反相LFO合唱)
+    //      -> 算法低切板式混响 (220Hz Highpass + ConvolverNode)
+    //      -> 温暖磁带软饱和 (Soft-Clipping WaveShaper)
+    //      -> 母线胶合压缩器 (DynamicsCompressorNode) -> Master Gain
+    // =========================================================================
+    let audioCtx = null;
+    let hiHatNoiseBuffer = null;
+    let hammerFeltNoiseBuffer = null;
+    let masterBus = null;
+    let activeChordDampers = []; // 追踪当前延音和弦的阻尼增益节点，换和弦时平滑消音防叠音浑浊
+    let activeBassDampers = [];
+
+    // 生成平滑温暖磁带/电子管软饱和曲线（防止四声部小二度峰值数字削波）
+    function makeWarmSaturationCurve(drive = 1.25) {
+      const n = 2048;
+      const curve = new Float32Array(n);
+      const norm = Math.tanh(drive);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = Math.tanh(x * drive) / norm;
+      }
+      return curve;
+    }
+
+    // 动态生成丝滑立体声板式混响脉冲响应（无金属颤音伪影）
+    function buildPlateReverbIR(ctx, duration = 1.75, decay = 3.1) {
+      const rate = ctx.sampleRate;
+      const len = Math.floor(rate * duration);
+      const ir = ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = ir.getChannelData(ch);
+        let lpState = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / len;
+          // 前 18ms 轻微预延迟渐入，避免抢夺干声触键清晰度
+          const preEnv = Math.min(1, i / (rate * 0.018));
+          const env = preEnv * Math.pow(1 - t, decay);
+          const white = Math.random() * 2 - 1;
+          // 随时间变暗的一阶低通阻尼，模拟真实声学空间高频吸收
+          const dampCoeff = 0.35 + 0.45 * (1 - t);
+          lpState = lpState + dampCoeff * (white - lpState);
+          data[i] = lpState * env * 0.55;
+        }
+      }
+      return ir;
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (!hiHatNoiseBuffer && audioCtx) {
+        const sampleRate = audioCtx.sampleRate;
+        const length = Math.floor(sampleRate * 0.13);
+        const buffer = audioCtx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.025));
+        }
+        hiHatNoiseBuffer = buffer;
+      }
+
+      if (!hammerFeltNoiseBuffer && audioCtx) {
+        // 专供原声三角钢琴、颤音琴与木贝斯拨弦的毛毡软槌短瞬态噪声
+        const sampleRate = audioCtx.sampleRate;
+        const length = Math.floor(sampleRate * 0.055);
+        const buffer = audioCtx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.009));
+        }
+        hammerFeltNoiseBuffer = buffer;
+      }
+
+      if (!masterBus && audioCtx) {
+        initMasterBus(audioCtx);
+      }
+      return audioCtx;
+    }
+
+    function initMasterBus(ctx) {
+      // 1. 键盘和声输入端 & 贝斯/鼓节奏直通端
+      const keysInput = ctx.createGain();
+      keysInput.gain.value = 0.88;
+
+      const rhythmInput = ctx.createGain();
+      rhythmInput.gain.value = 0.92;
+
+      // 2. 干声通道 + 80s Stereo Dimension Chorus (双声道独立调制延迟线，经典 DX7 空间宽广感核心)
+      const dryGain = ctx.createGain();
+      dryGain.gain.value = 0.86;
+
+      const chorusWet = ctx.createGain();
+      const delayL = ctx.createDelay(0.05);
+      const delayR = ctx.createDelay(0.05);
+      delayL.delayTime.value = 0.011;
+      delayR.delayTime.value = 0.014;
+
+      const lfoL = ctx.createOscillator();
+      const lfoR = ctx.createOscillator();
+      lfoL.type = 'sine';
+      lfoR.type = 'sine';
+      lfoL.frequency.value = 0.78; // 经典慢速温润合唱速率
+      lfoR.frequency.value = 0.86;
+
+      const lfoDepthL = ctx.createGain();
+      const lfoDepthR = ctx.createGain();
+      lfoDepthL.gain.value = 0.0026;
+      lfoDepthR.gain.value = -0.0026; // 左右反相调制制造极致立体声包裹感
+
+      lfoL.connect(lfoDepthL);
+      lfoDepthL.connect(delayL.delayTime);
+      lfoR.connect(lfoDepthR);
+      lfoDepthR.connect(delayR.delayTime);
+      lfoL.start();
+      lfoR.start();
+
+      const chorusMerger = ctx.createChannelMerger(2);
+      // 高切柔化合唱湿声，消除高频毛刺
+      const chorusToneLP = ctx.createBiquadFilter();
+      chorusToneLP.type = 'lowpass';
+      chorusToneLP.frequency.value = 6200;
+
+      keysInput.connect(dryGain);
+      keysInput.connect(delayL);
+      keysInput.connect(delayR);
+      delayL.connect(chorusMerger, 0, 0);
+      delayR.connect(chorusMerger, 0, 1);
+      chorusMerger.connect(chorusToneLP);
+      chorusToneLP.connect(chorusWet);
+
+      // 汇合点（进入混响发送与主输出）
+      const postChorusSum = ctx.createGain();
+      dryGain.connect(postChorusSum);
+      chorusWet.connect(postChorusSum);
+
+      // 3. 算法低切板式混响（切除 230Hz 以下低频混响，确保四声部密集和弦与贝斯绝不发浑！）
+      const reverbHP = ctx.createBiquadFilter();
+      reverbHP.type = 'highpass';
+      reverbHP.frequency.value = 235;
+
+      const reverbLP = ctx.createBiquadFilter();
+      reverbLP.type = 'lowpass';
+      reverbLP.frequency.value = 5400;
+
+      const convolver = ctx.createConvolver();
+      convolver.buffer = buildPlateReverbIR(ctx, 1.75, 3.1);
+
+      const reverbWet = ctx.createGain();
+
+      postChorusSum.connect(reverbHP);
+      rhythmInput.connect(reverbHP);
+      reverbHP.connect(reverbLP);
+      reverbLP.connect(convolver);
+      convolver.connect(reverbWet);
+
+      // 4. 温暖磁带软饱和 -> 动态胶合限幅器 -> Master Gain
+      const preTapeMix = ctx.createGain();
+      preTapeMix.gain.value = 0.9;
+      postChorusSum.connect(preTapeMix);
+      rhythmInput.connect(preTapeMix);
+      reverbWet.connect(preTapeMix);
+
+      const tapeSaturator = ctx.createWaveShaper();
+      tapeSaturator.curve = makeWarmSaturationCurve(1.18);
+      tapeSaturator.oversample = '2x';
+
+      const glueCompressor = ctx.createDynamicsCompressor();
+      glueCompressor.threshold.value = -13;
+      glueCompressor.knee.value = 16;
+      glueCompressor.ratio.value = 3.2;
+      glueCompressor.attack.value = 0.006;
+      glueCompressor.release.value = 0.18;
+
+      const masterGain = ctx.createGain();
+
+      preTapeMix.connect(tapeSaturator);
+      tapeSaturator.connect(glueCompressor);
+      glueCompressor.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      masterBus = {
+        keysInput,
+        rhythmInput,
+        chorusWet,
+        reverbWet,
+        masterGain
+      };
+      syncMasterBusParams();
+    }
+
+    function syncMasterBusParams() {
+      if (!masterBus || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      // 合唱湿声比例 0..0.58
+      const cVal = (state.chorusMix / 100) * 0.56;
+      masterBus.chorusWet.gain.setTargetAtTime(cVal, now, 0.025);
+      // 混响湿声比例 0..0.52
+      const rVal = (state.reverbMix / 100) * 0.50;
+      masterBus.reverbWet.gain.setTargetAtTime(rVal, now, 0.025);
+      // 主音量 0..1.05
+      const mVal = Math.pow(state.masterVol / 100, 1.35) * 1.05;
+      masterBus.masterGain.gain.setTargetAtTime(mVal, now, 0.02);
+    }
+
+    function midiToFreq(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    }
+
+    function midiToNoteOctaveLabel(midi, noteDisplayStr) {
+      const octBase = Math.floor(midi / 12) - 1;
+      if (noteDisplayStr === 'C♭') return octBase + 1;
+      if (noteDisplayStr === 'B♯') return octBase - 1;
+      return octBase;
+    }
+
+    // 计算按音高微立体声摆位（低音微偏左 -0.32，高音微偏右 +0.35，模拟坐在真琴前的真实声场）
+    function createKeyStereoOut(ctx, midi, targetNode) {
+      const panVal = Math.max(-0.48, Math.min(0.48, ((midi - 60) / 22) * 0.36));
+      if (ctx.createStereoPanner) {
+        const panner = ctx.createStereoPanner();
+        panner.pan.value = panVal;
+        panner.connect(targetNode);
+        return panner;
+      }
+      return targetNode;
+    }
+
+    // 换和弦平滑阻尼器（类似钢琴踩踏板换踏板 Half-Pedaling，在 startTime 时刻用 ~85ms 柔顺消除上一和弦残响）
+    function dampPreviousChordVoices(ctx, list, atTime, tau = 0.032) {
+      const keep = [];
+      for (const item of list) {
+        if (item.endTime <= atTime + 0.02) continue;
+        if (atTime >= item.startTime - 0.005) {
+          try {
+            item.damper.gain.cancelScheduledValues(atTime);
+            item.damper.gain.setTargetAtTime(0.0001, Math.max(ctx.currentTime, atTime), tau);
+          } catch (e) {}
+        } else {
+          keep.push(item);
+        }
+      }
+      list.length = 0;
+      list.push(...keep);
+    }
+
+    // =========================================================================
+    // 4.1 六款传奇键盘核心单音合成架构（针对小二度/大二度密集 Voicing 专项声学调校）
+    // =========================================================================
+
+    // [1] ✨ Yamaha DX7 E.Piano 1 (ROM1A #11 Full Tines 双支路真实 FM 调频合成)
+    function synthVoiceDX7(ctx, dest, midi, startTime, duration, velocity, toneNorm) {
+      const freq = midiToFreq(midi);
+      // 音区高频柔化补偿 (Key-scaling)：越往高音区调制指数自然衰减，彻底避免 FM 锯齿折叠刺耳；低音区略收紧保清澈
+      const highKeyScale = Math.max(0.28, Math.min(1.22, Math.pow(261.63 / freq, 0.52)));
+      const lowMudGuard = midi < 55 ? 0.78 : 1.0;
+
+      // --- 支路 A：温润玻璃感电钢基音 (Algorithm 5 Stack 1: Mod 1.0x -> Carrier 1.0x) ---
+      const carBody = ctx.createOscillator();
+      carBody.type = 'sine';
+      carBody.frequency.setValueAtTime(freq, startTime);
+
+      const modBody = ctx.createOscillator();
+      modBody.type = 'sine';
+      modBody.frequency.setValueAtTime(freq, startTime);
+      modBody.detune.setValueAtTime(0.85, startTime); // 经典 DX7 微失谐浮动温暖感
+
+      // FM 调制深度单位为 Hz (Deviation = Index * freq)
+      const modBodyIdxGain = ctx.createGain();
+      const peakBodyDev = freq * (0.55 + toneNorm * 1.15) * highKeyScale * lowMudGuard;
+      const susBodyDev = freq * (0.14 + toneNorm * 0.24) * highKeyScale * lowMudGuard;
+      modBodyIdxGain.gain.setValueAtTime(0.01, startTime);
+      modBodyIdxGain.gain.linearRampToValueAtTime(peakBodyDev, startTime + 0.005);
+      modBodyIdxGain.gain.exponentialRampToValueAtTime(Math.max(1, susBodyDev), startTime + 0.42);
+
+      const bodyAmp = ctx.createGain();
+      bodyAmp.gain.setValueAtTime(0.0001, startTime);
+      bodyAmp.gain.linearRampToValueAtTime(velocity * 0.88, startTime + 0.006);
+      bodyAmp.gain.exponentialRampToValueAtTime(velocity * 0.56, startTime + 0.28);
+      bodyAmp.gain.exponentialRampToValueAtTime(velocity * 0.30, startTime + Math.max(0.32, duration));
+      bodyAmp.gain.setTargetAtTime(0.0001, startTime + duration, 0.045);
+
+      modBody.connect(modBodyIdxGain);
+      modBodyIdxGain.connect(carBody.frequency);
+      carBody.connect(bodyAmp);
+      bodyAmp.connect(dest);
+
+      // --- 支路 B：DX7 灵魂 1:14 水晶音叉泛音 (Stack 2: Mod 14.0x -> Carrier 1.0x) ---
+      const carTine = ctx.createOscillator();
+      carTine.type = 'sine';
+      carTine.frequency.setValueAtTime(freq, startTime);
+      carTine.detune.setValueAtTime(-0.9, startTime);
+
+      const modTine = ctx.createOscillator();
+      modTine.type = 'sine';
+      // 限制极高音的 14x 调制器不超过采样奈奎斯特安全区
+      const tineModFreq = Math.min(14500, freq * 14.0);
+      modTine.frequency.setValueAtTime(tineModFreq, startTime);
+
+      const modTineIdxGain = ctx.createGain();
+      const tineIndex = (0.35 + toneNorm * 1.35) * Math.pow(highKeyScale, 1.25);
+      modTineIdxGain.gain.setValueAtTime(Math.max(1, freq * tineIndex), startTime);
+      modTineIdxGain.gain.exponentialRampToValueAtTime(0.5, startTime + 0.13);
+
+      const tineAmp = ctx.createGain();
+      const tinePeak = velocity * (0.16 + toneNorm * 0.26) * highKeyScale;
+      tineAmp.gain.setValueAtTime(0.0001, startTime);
+      tineAmp.gain.linearRampToValueAtTime(Math.max(0.001, tinePeak), startTime + 0.003);
+      tineAmp.gain.exponentialRampToValueAtTime(Math.max(0.0002, tinePeak * 0.14), startTime + 0.14);
+      tineAmp.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(0.65, duration + 0.12));
+
+      modTine.connect(modTineIdxGain);
+      modTineIdxGain.connect(carTine.frequency);
+      carTine.connect(tineAmp);
+      tineAmp.connect(dest);
+
+      const stopAt = startTime + duration + 0.24;
+      carBody.start(startTime);
+      modBody.start(startTime);
+      carTine.start(startTime);
+      modTine.start(startTime);
+      carBody.stop(stopAt);
+      modBody.stop(stopAt);
+      carTine.stop(stopAt);
+      modTine.stop(stopAt);
+    }
+
+    // [2] 🎹 Fender Rhodes MkI Suitcase (偶次谐波电子管 Bark + 7x 音叉 + 3.8Hz 立体声摇摆震音)
+    function synthVoiceRhodes(ctx, dest, midi, startTime, duration, velocity, toneNorm) {
+      const freq = midiToFreq(midi);
+      const keyScale = Math.max(0.35, Math.min(1.15, Math.pow(261.63 / freq, 0.4)));
+
+      // 基音 + 2倍频柔和偶次谐波 (模拟拾音器不对称磁感 Bark)
+      const oscFund = ctx.createOscillator();
+      oscFund.type = 'sine';
+      oscFund.frequency.setValueAtTime(freq, startTime);
+
+      const oscBark = ctx.createOscillator();
+      oscBark.type = 'triangle';
+      oscBark.frequency.setValueAtTime(freq * 2, startTime);
+
+      const barkGain = ctx.createGain();
+      const barkAmt = (0.06 + toneNorm * 0.22) * keyScale;
+      barkGain.gain.setValueAtTime(barkAmt, startTime);
+      barkGain.gain.exponentialRampToValueAtTime(0.008, startTime + 0.24);
+
+      // 经典物理音叉 7.0x 非谐波泛音瞬态
+      const oscTine = ctx.createOscillator();
+      oscTine.type = 'sine';
+      oscTine.frequency.setValueAtTime(Math.min(12000, freq * 7.02), startTime);
+
+      const tineGain = ctx.createGain();
+      tineGain.gain.setValueAtTime(velocity * (0.08 + toneNorm * 0.18) * keyScale, startTime);
+      tineGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.085);
+
+      const warmLP = ctx.createBiquadFilter();
+      warmLP.type = 'lowpass';
+      warmLP.frequency.setValueAtTime(1100 + toneNorm * 2400, startTime);
+      warmLP.frequency.exponentialRampToValueAtTime(520 + toneNorm * 650, startTime + Math.max(0.2, duration));
+
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, startTime);
+      amp.gain.linearRampToValueAtTime(velocity * 0.96, startTime + 0.009);
+      amp.gain.exponentialRampToValueAtTime(velocity * 0.62, startTime + 0.2);
+      amp.gain.exponentialRampToValueAtTime(velocity * 0.38, startTime + Math.max(0.25, duration));
+      amp.gain.setTargetAtTime(0.0001, startTime + duration, 0.045);
+
+      // Suitcase 标志性 3.8Hz 左右立体声自动摇摆震音 (Auto-Pan Tremolo)
+      let outStage = dest;
+      let tremLfo = null;
+      if (ctx.createStereoPanner) {
+        const autoPan = ctx.createStereoPanner();
+        tremLfo = ctx.createOscillator();
+        tremLfo.type = 'sine';
+        tremLfo.frequency.setValueAtTime(3.8, startTime);
+        const panDepth = ctx.createGain();
+        panDepth.gain.value = 0.34;
+        tremLfo.connect(panDepth);
+        panDepth.connect(autoPan.pan);
+        autoPan.connect(dest);
+        outStage = autoPan;
+        tremLfo.start(startTime);
+      }
+
+      oscFund.connect(warmLP);
+      oscBark.connect(barkGain);
+      barkGain.connect(warmLP);
+      warmLP.connect(amp);
+      oscTine.connect(tineGain);
+      tineGain.connect(amp);
+      amp.connect(outStage);
+
+      const stopAt = startTime + duration + 0.24;
+      oscFund.start(startTime);
+      oscBark.start(startTime);
+      oscTine.start(startTime);
+      oscFund.stop(stopAt);
+      oscBark.stop(stopAt);
+      oscTine.stop(stopAt);
+      if (tremLfo) tremLfo.stop(stopAt);
+    }
+
+    // [3] 🍂 Wurlitzer 200A (复古簧片电钢：奇次谐波簧片咬合力 + 5.5Hz 振幅颤音)
+    function synthVoiceWurli(ctx, dest, midi, startTime, duration, velocity, toneNorm) {
+      const freq = midiToFreq(midi);
+
+      const oscReed1 = ctx.createOscillator();
+      oscReed1.type = 'sawtooth';
+      oscReed1.frequency.setValueAtTime(freq, startTime);
+
+      const oscReed2 = ctx.createOscillator();
+      oscReed2.type = 'square';
+      oscReed2.frequency.setValueAtTime(freq, startTime);
+      oscReed2.detune.setValueAtTime(1.8, startTime);
+
+      const sqMix = ctx.createGain();
+      sqMix.gain.value = 0.35;
+
+      // 切除多余箱体低频浑浊，强化中频簧片颗粒感
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 135;
+
+      const reedLP = ctx.createBiquadFilter();
+      reedLP.type = 'lowpass';
+      reedLP.Q.value = 1.6;
+      const peakCut = Math.min(6500, freq * (3.2 + toneNorm * 5.2));
+      const susCut = Math.min(2800, freq * (1.8 + toneNorm * 1.9));
+      reedLP.frequency.setValueAtTime(peakCut, startTime);
+      reedLP.frequency.exponentialRampToValueAtTime(Math.max(320, susCut), startTime + 0.22);
+
+      // 5.5Hz 经典 Wurli 电子管振幅颤音 (Vibrato/Tremolo)
+      const tremNode = ctx.createGain();
+      tremNode.gain.value = 0.88;
+      const tremOsc = ctx.createOscillator();
+      tremOsc.type = 'sine';
+      tremOsc.frequency.setValueAtTime(5.5, startTime);
+      const tremDepth = ctx.createGain();
+      tremDepth.gain.value = 0.12;
+      tremOsc.connect(tremDepth);
+      tremDepth.connect(tremNode.gain);
+
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, startTime);
+      amp.gain.linearRampToValueAtTime(velocity * 0.56, startTime + 0.007);
+      amp.gain.exponentialRampToValueAtTime(velocity * 0.34, startTime + 0.18);
+      amp.gain.exponentialRampToValueAtTime(velocity * 0.19, startTime + Math.max(0.22, duration));
+      amp.gain.setTargetAtTime(0.0001, startTime + duration, 0.04);
+
+      oscReed1.connect(hp);
+      oscReed2.connect(sqMix);
+      sqMix.connect(hp);
+      hp.connect(reedLP);
+      reedLP.connect(tremNode);
+      tremNode.connect(amp);
+      amp.connect(dest);
+
+      const stopAt = startTime + duration + 0.22;
+      oscReed1.start(startTime);
+      oscReed2.start(startTime);
+      tremOsc.start(startTime);
+      oscReed1.stop(stopAt);
+      oscReed2.stop(stopAt);
+      tremOsc.stop(stopAt);
+    }
+
+    // [4] 🎼 Steinway Jazz Grand (微伸展调律多泛音 + 琴槌毛毡瞬态 + 双段共鸣板自然衰减)
+    function synthVoiceGrand(ctx, dest, midi, startTime, duration, velocity, toneNorm) {
+      const freq = midiToFreq(midi);
+      // 真实钢琴琴弦刚度微伸展泛音比 (Inharmonicity)
+      const B = 0.00016;
+      const partials = [
+        { ratio: 1.0, type: 'triangle', weight: 0.78, decayMul: 1.0 },
+        { ratio: 2.0 * Math.sqrt(1 + 4 * B), type: 'sine', weight: 0.34, decayMul: 0.72 },
+        { ratio: 3.0 * Math.sqrt(1 + 9 * B), type: 'sine', weight: 0.16 * (0.5 + toneNorm), decayMul: 0.5 },
+        { ratio: 4.0 * Math.sqrt(1 + 16 * B), type: 'sine', weight: 0.07 * (0.4 + toneNorm), decayMul: 0.34 }
+      ];
+
+      const bodyLP = ctx.createBiquadFilter();
+      bodyLP.type = 'lowpass';
+      bodyLP.frequency.setValueAtTime(1400 + toneNorm * 3800, startTime);
+      bodyLP.frequency.exponentialRampToValueAtTime(680 + toneNorm * 1100, startTime + Math.max(0.25, duration));
+
+      const masterNoteAmp = ctx.createGain();
+      masterNoteAmp.gain.setValueAtTime(0.0001, startTime);
+      masterNoteAmp.gain.linearRampToValueAtTime(velocity * 0.88, startTime + 0.006);
+      // 双段衰减：快速初衰（琴弦传递至音板） -> 绵长共鸣延音
+      masterNoteAmp.gain.exponentialRampToValueAtTime(velocity * 0.46, startTime + 0.24);
+      masterNoteAmp.gain.exponentialRampToValueAtTime(velocity * 0.22, startTime + Math.max(0.3, duration));
+      masterNoteAmp.gain.setTargetAtTime(0.0001, startTime + duration, 0.045);
+
+      const stopAt = startTime + duration + 0.24;
+
+      partials.forEach((p, idx) => {
+        if (freq * p.ratio > 12000) return;
+        const osc = ctx.createOscillator();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(freq * p.ratio, startTime);
+        // 双弦/三弦同音组极微合唱感
+        if (idx === 0) osc.detune.setValueAtTime(0.6, startTime);
+
+        const pGain = ctx.createGain();
+        pGain.gain.setValueAtTime(p.weight, startTime);
+        pGain.gain.exponentialRampToValueAtTime(Math.max(0.002, p.weight * 0.35), startTime + 0.45 * p.decayMul);
+
+        osc.connect(pGain);
+        pGain.connect(bodyLP);
+        osc.start(startTime);
+        osc.stop(stopAt);
+      });
+
+      // 琴槌毛毡敲击瞬态 (Felt Hammer Thump)
+      if (hammerFeltNoiseBuffer) {
+        const noise = ctx.createBufferSource();
+        noise.buffer = hammerFeltNoiseBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = Math.min(3200, freq * 2.5);
+        bp.Q.value = 1.3;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(velocity * (0.09 + toneNorm * 0.12), startTime);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.032);
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(bodyLP);
+        noise.start(startTime);
+      }
+
+      bodyLP.connect(masterNoteAmp);
+      masterNoteAmp.connect(dest);
+    }
+
+    // [5] 🔮 Modern Jazz Vibraphone (纯净 1x + 4.0x 铝板调谐泛音 + 5.2Hz 旋转叶片颤音)
+    function synthVoiceVibes(ctx, dest, midi, startTime, duration, velocity, toneNorm) {
+      const freq = midiToFreq(midi);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+
+      // 颤音琴铝质音条经底部拱形切削调谐出的标志性第 4 谐波 (双八度泛音)
+      const osc4 = ctx.createOscillator();
+      osc4.type = 'sine';
+      osc4.frequency.setValueAtTime(Math.min(13000, freq * 4.0), startTime);
+
+      const g4 = ctx.createGain();
+      g4.gain.setValueAtTime(0.12 + toneNorm * 0.24, startTime);
+      g4.gain.exponentialRampToValueAtTime(0.002, startTime + 0.32);
+
+      // 共鸣管马达旋转叶片振幅调制 (Motor Vane 5.2Hz)
+      const vaneGain = ctx.createGain();
+      vaneGain.gain.value = 0.86;
+      const motorLfo = ctx.createOscillator();
+      motorLfo.type = 'sine';
+      motorLfo.frequency.setValueAtTime(5.2, startTime);
+      const motorDepth = ctx.createGain();
+      motorDepth.gain.value = 0.14;
+      motorLfo.connect(motorDepth);
+      motorDepth.connect(vaneGain.gain);
+
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, startTime);
+      // 毛线软槌柔和圆润起音
+      amp.gain.linearRampToValueAtTime(velocity * 0.86, startTime + 0.012);
+      amp.gain.exponentialRampToValueAtTime(velocity * 0.48, startTime + Math.max(0.25, duration));
+      amp.gain.setTargetAtTime(0.0001, startTime + duration, 0.055);
+
+      osc1.connect(vaneGain);
+      osc4.connect(g4);
+      g4.connect(vaneGain);
+
+      if (hammerFeltNoiseBuffer) {
+        const mallet = ctx.createBufferSource();
+        mallet.buffer = hammerFeltNoiseBuffer;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1600 + toneNorm * 1800;
+        const mGain = ctx.createGain();
+        mGain.gain.setValueAtTime(velocity * 0.08, startTime);
+        mGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.025);
+        mallet.connect(lp);
+        lp.connect(mGain);
+        mGain.connect(vaneGain);
+        mallet.start(startTime);
+      }
+
+      vaneGain.connect(amp);
+      amp.connect(dest);
+
+      const stopAt = startTime + duration + 0.28;
+      osc1.start(startTime);
+      osc4.start(startTime);
+      motorLfo.start(startTime);
+      osc1.stop(stopAt);
+      osc4.stop(stopAt);
+      motorLfo.stop(stopAt);
+    }
+
+    // [6] 🎛️ Hammond B3 Jazz Organ (经典拉杆 88 8000 008 + 3rd Harmonic Percussion 敲击感)
+    function synthVoiceHammondB3(ctx, dest, midi, startTime, duration, velocity, toneNorm) {
+      const freq = midiToFreq(midi);
+      // 经典 Jimmy Smith 爵士伴奏拉杆组合：16'(0.5x), 5 1/3'(1.5x), 8'(1.0x) + 微量 1'(8x) 空气感
+      const drawbars = [
+        { mult: 0.5, level: 0.34 },
+        { mult: 1.4983, level: 0.30 }, // 五度音轮十二平均律齿轮比
+        { mult: 1.0, level: 0.44 },
+        { mult: 4.0, level: 0.06 * toneNorm }
+      ];
+
+      const organSum = ctx.createGain();
+      const leslieLP = ctx.createBiquadFilter();
+      leslieLP.type = 'lowpass';
+      leslieLP.frequency.value = 1800 + toneNorm * 2600;
+
+      // 轻微 Leslie 慢速号角旋转 (Chorale ~1.1Hz)
+      const leslieLfo = ctx.createOscillator();
+      leslieLfo.type = 'sine';
+      leslieLfo.frequency.setValueAtTime(1.15, startTime);
+      const leslieFilterMod = ctx.createGain();
+      leslieFilterMod.gain.value = 260;
+      leslieLfo.connect(leslieFilterMod);
+      leslieFilterMod.connect(leslieLP.frequency);
+
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, startTime);
+      amp.gain.linearRampToValueAtTime(velocity * 0.62, startTime + 0.008);
+      amp.gain.setValueAtTime(velocity * 0.60, startTime + Math.max(0.04, duration - 0.02));
+      amp.gain.setTargetAtTime(0.0001, startTime + duration, 0.022);
+
+      const stopAt = startTime + duration + 0.14;
+
+      drawbars.forEach(db => {
+        if (freq * db.mult > 10000) return;
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * db.mult, startTime);
+        const g = ctx.createGain();
+        g.gain.value = db.level;
+        osc.connect(g);
+        g.connect(organSum);
+        osc.start(startTime);
+        osc.stop(stopAt);
+      });
+
+      // B3 标志性 3rd Harmonic (2 2/3' = 2.9966x) Fast Decay Percussion 敲击声
+      const percOsc = ctx.createOscillator();
+      percOsc.type = 'sine';
+      percOsc.frequency.setValueAtTime(Math.min(10000, freq * 2.9966), startTime);
+      const percGain = ctx.createGain();
+      percGain.gain.setValueAtTime(velocity * (0.18 + toneNorm * 0.22), startTime);
+      percGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.14);
+      percOsc.connect(percGain);
+      percGain.connect(leslieLP);
+
+      organSum.connect(leslieLP);
+      leslieLP.connect(amp);
+      amp.connect(dest);
+
+      percOsc.start(startTime);
+      leslieLfo.start(startTime);
+      percOsc.stop(stopAt);
+      leslieLfo.stop(stopAt);
+    }
+
+    // 统一路由：触发当前所选主音色的单音，并接入平滑换和弦阻尼与微立体声声场
+    function triggerSelectedKeyVoice(ctx, midi, startTime, duration, velocity, chordDamperNode) {
+      const toneNorm = state.tone / 100;
+      const stereoDest = createKeyStereoOut(ctx, midi, chordDamperNode);
+      switch (state.synthPreset) {
+        case 'dx7':
+          synthVoiceDX7(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+          break;
+        case 'rhodes':
+          synthVoiceRhodes(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+          break;
+        case 'wurli':
+          synthVoiceWurli(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+          break;
+        case 'grand':
+          synthVoiceGrand(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+          break;
+        case 'vibes':
+          synthVoiceVibes(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+          break;
+        case 'b3':
+          synthVoiceHammondB3(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+          break;
+        default:
+          synthVoiceDX7(ctx, stereoDest, midi, startTime, duration, velocity, toneNorm);
+      }
+    }
+
+    // =========================================================================
+    // 4.2 双款专业爵士贝斯音色（木贝斯 Upright Bass / 无品电贝斯 Fretless Bass）
+    // =========================================================================
+    function scheduleJazzBass(ctx, midi, startTime, duration, velocity = 0.30) {
+      if (state.bassType === 'mute' || !state.playWithBass || !midi) return;
+      ensureAudioCtx();
+
+      // 换贝斯根音时先用 40ms 柔顺消除上一颗低音，彻底避免低频驻波打架
+      dampPreviousChordVoices(ctx, activeBassDampers, startTime, 0.024);
+
+      const bassDamper = ctx.createGain();
+      bassDamper.gain.setValueAtTime(1.0, startTime);
+      bassDamper.connect(masterBus.rhythmInput);
+      activeBassDampers.push({
+        damper: bassDamper,
+        startTime,
+        endTime: startTime + duration + 0.15
+      });
+
+      const freq = midiToFreq(midi);
+      const stopAt = startTime + duration + 0.16;
+
+      if (state.bassType === 'fretless') {
+        // 无品电贝斯 (Jaco Pastorius 风格温润鼻音 "Mwah" 包络共振低通)
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sawtooth';
+        // 极轻微上滑入音模拟无品指板按弦质感
+        osc1.frequency.setValueAtTime(freq * 0.992, startTime);
+        osc1.frequency.exponentialRampToValueAtTime(freq, startTime + 0.032);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq, startTime);
+        osc2.detune.setValueAtTime(3.5, startTime);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 3.2; // 标志性中低频鼻音共振峰
+        filter.frequency.setValueAtTime(320, startTime);
+        filter.frequency.linearRampToValueAtTime(980, startTime + 0.085); // Mwah 绽放包络
+        filter.frequency.exponentialRampToValueAtTime(360, startTime + Math.max(0.22, duration));
+
+        const amp = ctx.createGain();
+        amp.gain.setValueAtTime(0.0001, startTime);
+        amp.gain.linearRampToValueAtTime(velocity * 0.85, startTime + 0.018);
+        amp.gain.exponentialRampToValueAtTime(velocity * 0.62, startTime + 0.25);
+        amp.gain.setTargetAtTime(0.0001, startTime + duration, 0.038);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(amp);
+        amp.connect(bassDamper);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(stopAt);
+        osc2.stop(stopAt);
+      } else {
+        // 原声木贝斯 (Acoustic Upright Bass：木腔 115Hz 共振 + 手指拨弦瞬态 + 清晰二倍频供笔记本外放辨识)
+        const oscSub = ctx.createOscillator();
+        oscSub.type = 'triangle';
+        oscSub.frequency.setValueAtTime(freq, startTime);
+
+        const oscBody = ctx.createOscillator();
+        oscBody.type = 'sawtooth';
+        oscBody.frequency.setValueAtTime(freq, startTime);
+        const bodyMix = ctx.createGain();
+        bodyMix.gain.value = 0.36;
+
+        // 琴箱木腔共振峰
+        const woodBodyEQ = ctx.createBiquadFilter();
+        woodBodyEQ.type = 'peaking';
+        woodBodyEQ.frequency.value = 128;
+        woodBodyEQ.Q.value = 1.6;
+        woodBodyEQ.gain.value = 4.2;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(840, startTime);
+        filter.frequency.exponentialRampToValueAtTime(245, startTime + 0.24);
+
+        const amp = ctx.createGain();
+        amp.gain.setValueAtTime(0.0001, startTime);
+        amp.gain.linearRampToValueAtTime(velocity * 0.96, startTime + 0.014);
+        amp.gain.exponentialRampToValueAtTime(velocity * 0.64, startTime + 0.2);
+        amp.gain.setTargetAtTime(0.0001, startTime + duration, 0.038);
+
+        if (hammerFeltNoiseBuffer) {
+          const pluck = ctx.createBufferSource();
+          pluck.buffer = hammerFeltNoiseBuffer;
+          const pGain = ctx.createGain();
+          pGain.gain.setValueAtTime(velocity * 0.16, startTime);
+          pGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.028);
+          pluck.connect(pGain);
+          pGain.connect(filter);
+          pluck.start(startTime);
+        }
+
+        oscSub.connect(woodBodyEQ);
+        oscBody.connect(bodyMix);
+        bodyMix.connect(woodBodyEQ);
+        woodBodyEQ.connect(filter);
+        filter.connect(amp);
+        amp.connect(bassDamper);
+
+        oscSub.start(startTime);
+        oscBody.start(startTime);
+        oscSub.stop(stopAt);
+        oscBody.stop(stopAt);
+      }
+    }
+
+    // 爵士 2 & 4 拍清脆踩镲 "Chick" 声 + 1 & 3 拍极轻羽毛底鼓脉冲
+    function scheduleJazzDrumPulse(ctx, beatInBar, time) {
+      if (!state.playHiHat) return;
+      ensureAudioCtx();
+      const dest = masterBus ? masterBus.rhythmInput : ctx.destination;
+
+      if (beatInBar === 1 || beatInBar === 3) {
+        if (!hiHatNoiseBuffer) return;
+        const src = ctx.createBufferSource();
+        src.buffer = hiHatNoiseBuffer;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(5800, time);
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(8600, time);
+        bp.Q.setValueAtTime(1.4, time);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.24, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.075);
+
+        src.connect(hp);
+        hp.connect(bp);
+        bp.connect(gain);
+        gain.connect(dest);
+        src.start(time);
+      } else {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(105, time);
+        osc.frequency.exponentialRampToValueAtTime(46, time + 0.065);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.085, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.075);
+
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(time);
+        osc.stop(time + 0.085);
+      }
+    }
+
+    // 统一和弦触发入口：内置平滑换踏板阻尼、拟真触键微琶音 (Strum) 与顶声部/导音力度塑形
+    function scheduleFullChordAt(ctx, rightMidis, bassMidi, startTime, duration, playBass = true) {
+      ensureAudioCtx();
+      // 1. 换和弦瞬间对前一个和弦执行 90ms (tau ~0.032s) 柔顺阻尼释放，杜绝密集和弦叠音发浑
+      dampPreviousChordVoices(ctx, activeChordDampers, startTime, 0.032);
+
+      const chordDamper = ctx.createGain();
+      chordDamper.gain.setValueAtTime(1.0, startTime);
+      chordDamper.connect(masterBus.keysInput);
+      activeChordDampers.push({
+        damper: chordDamper,
+        startTime,
+        endTime: startTime + duration + 0.25
+      });
+
+      // 2. 低音贝斯根音
+      if (playBass && bassMidi && state.bassType !== 'mute') {
+        scheduleJazzBass(ctx, bassMidi, startTime, duration + 0.06, 0.30);
+      }
+
+      // 3. 拟真触键微琶音 (0ms / 14ms / 30ms) + 爵士钢琴家声部力度层次（略微突出顶声部旋律音与底层支撑音）
+      const strumSec = (state.strumMs || 0) / 1000;
+      const voiceVelocityWeights = [0.96, 0.88, 0.94, 1.08]; // 顶声部 (Lead Voice) 最清亮
+
+      rightMidis.forEach((m, idx) => {
+        const jitter = strumSec > 0 ? (Math.random() * 0.003) : 0;
+        const noteStart = startTime + idx * strumSec + jitter;
+        const vel = 0.165 * (voiceVelocityWeights[idx] || 0.95);
+        triggerSelectedKeyVoice(ctx, m, noteStart, Math.max(0.12, duration - idx * strumSec * 0.5), vel, chordDamper);
+      });
+    }
+
+    // 立即发声试听单个和弦（供点击卡片、音色试听按钮或闪卡揭晓调用）
+    function playChordImmediate(rightMidis, bassMidi, duration = 1.55) {
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime + 0.005;
+      scheduleFullChordAt(ctx, rightMidis, bassMidi, now, duration, true);
+    }
+
+    // 顶部「🔊 试听音色」按钮：在黄金音区弹奏一个丝滑的 Cmaj9 (Type A: E4-G4-B4-D5 + Bass C2)
+    function auditionCurrentPreset() {
+      if (player.isPlaying) stopPlayback();
+      playChordImmediate([64, 67, 71, 74], 36, 1.75);
+    }
+
+    function getChordNotes(chordObj, type) {
+      const a = chordObj.notesA;
+      return type === 'A' ? a : [a[2], a[3], a[0], a[1]];
+    }
+
+    /**
+     * 计算某调在指定把位下的 4 个和弦真实 MIDI 音高与黄金音区评估
+     * 黄金窗口：E3 (52) 至 C5 (72)，理想中心点约 C4~D4 (60~62)
+     * @param {number|null} forcedFirstLowMidi 若在「A/B交替跨调不跳手」模式下，可传入精确锚定的起始最低音
+     */
+    function computeVoicingMidis(keyData, type, forcedFirstLowMidi = null) {
+      const notesMatrix = keyData.chords.map(c => getChordNotes(c, type));
+      const firstPc = PITCH_CLASS_MAP[notesMatrix[0][0]];
+
+      let firstLowMidi;
+      if (forcedFirstLowMidi !== null) {
+        firstLowMidi = forcedFirstLowMidi;
+      } else {
+        // 在 C3(48) 和 C4(60) 两个候选中，挑选使整个四声部中点最靠近黄金中心 C#4 (61.5) 且尽量不跌破 E3(52) 的八度
+        const cand1 = 48 + firstPc;
+        const cand2 = 60 + firstPc;
+        const scoreCandidate = (lowM) => {
+          // 估算 4 音跨度约 +10 半音，I级最低音约 lowM - 1
+          const minM = lowM - 1;
+          const maxM = lowM + 10;
+          const centerDist = Math.abs(((minM + maxM) / 2) - 61.5);
+          // 跌破 E3 (52) 浑浊惩罚较重，超出 C5 (72) 惩罚次之
+          const lowPenalty = minM < 52 ? (52 - minM) * 3.2 : 0;
+          const highPenalty = maxM > 73 ? (maxM - 73) * 2.4 : 0;
+          return centerDist + lowPenalty + highPenalty;
+        };
+        firstLowMidi = scoreCandidate(cand1) <= scoreCandidate(cand2) ? cand1 : cand2;
+      }
+
+      // 叠加用户手动 8va 微调
+      const shiftKey = `${keyData.idx}-${type}`;
+      const userShift = state.manualOctaveShift[shiftKey] || 0;
+      firstLowMidi += userShift * 12;
+
+      const progression = [];
+      let prevLowMidi = firstLowMidi;
+      let overallMin = 999;
+      let overallMax = 0;
+
+      for (let cIdx = 0; cIdx < 4; cIdx++) {
+        const notes = notesMatrix[cIdx];
+        const lowPc = PITCH_CLASS_MAP[notes[0]];
+        let lowMidi;
+        if (cIdx === 0) {
+          lowMidi = firstLowMidi;
+        } else {
+          // 调内 II -> V -> Imaj9 -> I6/9 最低音严格保持不变或下行 1~2 半音
+          lowMidi = prevLowMidi;
+          while (((lowMidi % 12) + 12) % 12 !== lowPc) {
+            lowMidi--;
+          }
+        }
+        prevLowMidi = lowMidi;
+
+        // 构造和弦内严格由低到高递增的 4 个 MIDI 音高
+        const rightMidis = [lowMidi];
+        for (let j = 1; j < 4; j++) {
+          const pc = PITCH_CLASS_MAP[notes[j]];
+          let m = rightMidis[j - 1] + 1;
+          while (((m % 12) + 12) % 12 !== pc) {
+            m++;
+          }
+          rightMidis.push(m);
+        }
+
+        overallMin = Math.min(overallMin, rightMidis[0]);
+        overallMax = Math.max(overallMax, rightMidis[3]);
+
+        // 木贝斯根音锁定在 C2 (36) – B2 (47) 纯正贝斯八度
+        const rootPc = PITCH_CLASS_MAP[keyData.roots[cIdx]];
+        const bassMidi = 36 + rootPc;
+
+        progression.push({
+          rightMidis,
+          bassMidi
+        });
+      }
+
+      // 评估该把位在当前八度是否处于最佳黄金音区 E3(52)–C5(72)
+      const altType = type === 'A' ? 'B' : 'A';
+      let registerStatus = {
+        tag: '黄金音区',
+        level: 'optimal', // 'optimal' | 'edge'
+        tip: '完美落于 E3–C5 最佳声学窗口'
+      };
+      if (overallMin < 52) {
+        registerStatus = {
+          tag: `偏低 · 实战宜切${altType}`,
+          level: 'edge',
+          tip: `最低音低于 E3 略浑浊，实战伴奏建议切 ${altType} 把位或点 +8va`
+        };
+      } else if (overallMax > 73) {
+        registerStatus = {
+          tag: `偏高 · 实战宜切${altType}`,
+          level: 'edge',
+          tip: `最高音越过 C5 略靠旋律区，实战伴奏建议切 ${altType} 把位或点 -8va`
+        };
+      }
+
+      return {
+        progression,
+        overallMin,
+        overallMax,
+        registerStatus
+      };
+    }
+
+    /**
+     * 构建当前转调路径与把位模式下的行配置序列
+     * 在「ALT 实战黄金区 A/B交替」下，自动计算跨调平滑连接并在即将跌破 E3 时执行 +8va 折返
+     */
+    function buildActiveSections() {
+      // 1. 根据转调路径生成调性索引顺序
+      let keyOrder = [];
+      let wholeStepGroups = null;
+
+      if (state.pathMode === 'circle4') {
+        keyOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      } else if (state.pathMode === 'wholeStep') {
+        // 两组全音下行：组一 C -> Bb -> Ab -> Gb -> E -> D；组二 B -> A -> G -> F -> Eb -> Db
+        wholeStepGroups = [
+          [0, 2, 4, 6, 8, 10],
+          [7, 9, 11, 1, 3, 5]
+        ];
+        keyOrder = [...wholeStepGroups[0], ...wholeStepGroups[1]];
+      } else if (state.pathMode === 'chromatic') {
+        // 半音下行 C -> B -> Bb -> A -> Ab -> G -> Gb -> F -> E -> Eb -> D -> Db
+        keyOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+      } else {
+        keyOrder = [...state.randomOrder];
+      }
+
+      const pathLabelMap = {
+        circle4: '按四度圈顺序 (C → F → B♭…)',
+        wholeStep: '按全音下行顺序 (Tune Up / Solar 常见连续转调)',
+        chromatic: '按半音下行顺序 (C → B → B♭…)',
+        random: '随机打乱顺序（彻底破除手指空间位置惯性）'
+      };
+
+      // 辅助：为一组 keyIndices 生成平滑黄金区 A/B 交替行
+      const makeGoldenAlternatingRows = (indices, startWithType = 'A') => {
+        const rows = [];
+        let prevLastLowMidi = null;
+
+        indices.forEach((kIdx, step) => {
+          const keyData = getResolvedKeyData(kIdx);
+          let chosenType;
+          let forcedLow = null;
+          let octaveFolded = false;
+
+          if (step === 0) {
+            chosenType = startWithType;
+            const auto = computeVoicingMidis(keyData, chosenType, null);
+            forcedLow = auto.progression[0].rightMidis[0] - ((state.manualOctaveShift[`${kIdx}-${chosenType}`] || 0) * 12);
+          } else {
+            // 隔调交替 A / B，寻找离上一调 I6/9 最低音最近（±3半音内）的起始音高
+            chosenType = (step % 2 === 0) ? startWithType : (startWithType === 'A' ? 'B' : 'A');
+            const notes0 = getChordNotes(keyData.chords[0], chosenType);
+            const targetPc = PITCH_CLASS_MAP[notes0[0]];
+
+            // 寻找最接近 prevLastLowMidi 的同音高类 MIDI
+            let bestM = prevLastLowMidi;
+            let minDiff = 999;
+            for (let cand = 42; cand <= 74; cand++) {
+              if (((cand % 12) + 12) % 12 === targetPc) {
+                const diff = Math.abs(cand - prevLastLowMidi);
+                if (diff < minDiff) {
+                  minDiff = diff;
+                  bestM = cand;
+                }
+              }
+            }
+
+            // 如果该调进行完最低音会跌破 E3 (52)（即起始最低音 < 53 F3），自动向上折返一个八度 (+8va) 锁死黄金区！
+            if (bestM < 53) {
+              bestM += 12;
+              octaveFolded = true;
+            } else if (bestM > 64) {
+              bestM -= 12;
+              octaveFolded = true;
+            }
+            forcedLow = bestM;
+          }
+
+          const midiInfo = computeVoicingMidis(keyData, chosenType, forcedLow);
+          prevLastLowMidi = midiInfo.progression[3].rightMidis[0] - ((state.manualOctaveShift[`${kIdx}-${chosenType}`] || 0) * 12);
+
+          rows.push({
+            keyIdx: kIdx,
+            type: chosenType,
+            forcedFirstLowMidi: forcedLow,
+            octaveFolded
+          });
+        });
+        return rows;
+      };
+
+      if (state.voicingMode === 'A') {
+        if (wholeStepGroups) {
+          return [
+            { id: 'wsA1', title: 'TUNE UP (TAKE 1) · 全音下行第一组 (C → B♭ → A♭ → G♭ → E → D) · Side A', subtitle: '前调 Imaj9 的 3、7 音同时降半音即原地变为下调 IIm9', rows: wholeStepGroups[0].map(k => ({ keyIdx: k, type: 'A' })) },
+            { id: 'wsA2', title: 'TUNE UP (TAKE 2) · 全音下行第二组 (B → A → G → F → E♭ → D♭) · Side A', subtitle: '补全另外 6 个全音关系的调性', rows: wholeStepGroups[1].map(k => ({ keyIdx: k, type: 'A' })) }
+          ];
+        }
+        return [{
+          id: 'secA',
+          title: 'SIDE A · 全 12 调 Type A（3 音起手）',
+          subtitle: `${pathLabelMap[state.pathMode]} · 专攻 3 音在底的导音骨架肌肉记忆`,
+          rows: keyOrder.map(k => ({ keyIdx: k, type: 'A' }))
+        }];
+      }
+
+      if (state.voicingMode === 'B') {
+        if (wholeStepGroups) {
+          return [
+            { id: 'wsB1', title: 'TUNE UP (TAKE 1) · 全音下行第一组 (C → B♭ → A♭ → G♭ → E → D) · Side B', subtitle: '前调 Imaj9 的 7、3 音同时降半音即原地变为下调 IIm9', rows: wholeStepGroups[0].map(k => ({ keyIdx: k, type: 'B' })) },
+            { id: 'wsB2', title: 'TUNE UP (TAKE 2) · 全音下行第二组 (B → A → G → F → E♭ → D♭) · Side B', subtitle: '补全另外 6 个全音关系的调性', rows: wholeStepGroups[1].map(k => ({ keyIdx: k, type: 'B' })) }
+          ];
+        }
+        return [{
+          id: 'secB',
+          title: 'SIDE B · 全 12 调 Type B（7 音起手）',
+          subtitle: `${pathLabelMap[state.pathMode]} · 专攻 7 音在底的密集二度摩擦手型`,
+          rows: keyOrder.map(k => ({ keyIdx: k, type: 'B' }))
+        }];
+      }
+
+      if (state.voicingMode === 'ALT') {
+        return [
+          {
+            id: 'secAlt1',
+            title: 'IN THE POCKET (TAKE 1) · 黄金音区 A / B 自动交替',
+            subtitle: '全程 100% 锁死在 E3–C5 黄金窗口内 · 跨调原地衔接，触底自动 +8va 折返保通透',
+            rows: makeGoldenAlternatingRows(keyOrder, 'A')
+          },
+          {
+            id: 'secAlt2',
+            title: 'IN THE POCKET (TAKE 2) · 黄金音区 B / A 互补交替',
+            subtitle: '反转起手把位，两面合计将 12 调的 A + B 把位在实战音区内全部跑通',
+            rows: makeGoldenAlternatingRows(keyOrder, 'B')
+          }
+        ];
+      }
+
+      // 'BOTH' 双轮同调上下并列对照
+      const bothRows = [];
+      keyOrder.forEach(k => {
+        bothRows.push({ keyIdx: k, type: 'A' });
+        bothRows.push({ keyIdx: k, type: 'B' });
+      });
+      return [{
+        id: 'secBoth',
+        title: 'COMPLETE TAKES · 12 调 Side A & Side B 并列对照',
+        subtitle: `${pathLabelMap[state.pathMode]} · 直观对比同一调性两种把位的音区高低差异`,
+        rows: bothRows
+      }];
+    }
+
+    // =========================================================================
+    // 5. 高精度前瞻 Swing 律动播放器（Lookahead Scheduler，零漂移跑拍）
+    // =========================================================================
+    const player = {
+      isPlaying: false,
+      mode: null,           // 'global' | 'singleOnce' | 'singleLoop'
+      playlist: [],         // [{ sectionId, rowIdx, keyIdx, type, forcedFirstLowMidi }]
+      currentItemIdx: 0,
+      currentBeatInRow: 0,  // 4小节网格共 16 拍 (0..15)；2小节标准共 8 拍 (0..7)
+      nextBeatTime: 0,
+      timerID: null,
+      uiQueue: []           // [{ time, type, payload }]
+    };
+
+    const SWING_RATIO = 0.62; // 地道中速爵士 ~62% Swing 八分音符比例
+
+    function stopPlayback() {
+      player.isPlaying = false;
+      player.mode = null;
+      if (player.timerID) {
+        clearInterval(player.timerID);
+        player.timerID = null;
+      }
+      player.uiQueue = [];
+      document.querySelectorAll('.playing-card').forEach(el => el.classList.remove('playing-card'));
+      for (let b = 1; b <= 4; b++) {
+        const dot = document.getElementById(`beatDot${b}`);
+        if (dot) dot.classList.remove('beat-dot-active', 'beat-dot-hihat');
+      }
+      updatePlaybackButtonsUI();
+    }
+
+    function buildPlaylistFromCurrentView() {
+      const sections = buildActiveSections();
+      const list = [];
+      sections.forEach(sec => {
+        sec.rows.forEach((r, rIdx) => {
+          list.push({
+            sectionId: sec.id,
+            rowDomId: `${sec.id}-row-${rIdx}-${r.keyIdx}-${r.type}`,
+            keyIdx: r.keyIdx,
+            type: r.type,
+            forcedFirstLowMidi: r.forcedFirstLowMidi ?? null
+          });
+        });
+      });
+      return list;
+    }
+
+    function startPlaybackWithList(playlist, mode) {
+      stopPlayback();
+      if (!playlist.length) return;
+      const ctx = ensureAudioCtx();
+
+      player.isPlaying = true;
+      player.mode = mode;
+      player.playlist = playlist;
+      player.currentItemIdx = 0;
+      player.currentBeatInRow = 0;
+      player.nextBeatTime = ctx.currentTime + 0.08;
+
+      updatePlaybackButtonsUI();
+      player.timerID = setInterval(schedulerTick, 25);
+      requestAnimationFrame(processUiQueueFrame);
+    }
+
+    function toggleGlobalPlay() {
+      if (player.isPlaying && player.mode === 'global') {
+        stopPlayback();
+        return;
+      }
+      const list = buildPlaylistFromCurrentView();
+      startPlaybackWithList(list, 'global');
+    }
+
+    function playSingleRow(rowDomId, keyIdx, type, forcedLow, loop = false) {
+      const targetMode = loop ? 'singleLoop' : 'singleOnce';
+      if (player.isPlaying && player.mode === targetMode && player.playlist[0]?.rowDomId === rowDomId) {
+        stopPlayback();
+        return;
+      }
+      startPlaybackWithList([{
+        rowDomId,
+        keyIdx,
+        type,
+        forcedFirstLowMidi: forcedLow
+      }], targetMode);
+    }
+
+    function schedulerTick() {
+      if (!player.isPlaying || !audioCtx) return;
+      const lookaheadSec = 0.12;
+
+      while (player.nextBeatTime < audioCtx.currentTime + lookaheadSec) {
+        const item = player.playlist[player.currentItemIdx];
+        if (!item) {
+          stopPlayback();
+          return;
+        }
+        scheduleOneBeat(item, player.currentBeatInRow, player.nextBeatTime);
+
+        const secPerBeat = 60.0 / state.bpm;
+        player.nextBeatTime += secPerBeat;
+        player.currentBeatInRow++;
+
+        const totalBeatsPerRow = state.barGrid === 4 ? 16 : 8;
+        if (player.currentBeatInRow >= totalBeatsPerRow) {
+          player.currentBeatInRow = 0;
+          if (player.mode === 'singleOnce') {
+            // 在最后一拍结束时自动收尾
+            const stopDelay = Math.max(50, (player.nextBeatTime - audioCtx.currentTime) * 1000);
+            clearInterval(player.timerID);
+            player.timerID = null;
+            setTimeout(() => { if (player.mode === 'singleOnce') stopPlayback(); }, stopDelay);
+            return;
+          } else if (player.mode === 'singleLoop') {
+            player.currentItemIdx = 0;
+          } else {
+            player.currentItemIdx++;
+            if (player.currentItemIdx >= player.playlist.length) {
+              const stopDelay = Math.max(50, (player.nextBeatTime - audioCtx.currentTime) * 1000);
+              clearInterval(player.timerID);
+              player.timerID = null;
+              setTimeout(() => stopPlayback(), stopDelay);
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    function scheduleOneBeat(item, beatInRow, beatTime) {
+      const ctx = audioCtx;
+      const secPerBeat = 60.0 / state.bpm;
+      const beatInBar = beatInRow % 4; // 0, 1, 2, 3
+
+      // 1. 2&4 踩镲与节拍器脉冲 + UI 节拍灯队列
+      scheduleJazzDrumPulse(ctx, beatInBar, beatTime);
+      player.uiQueue.push({
+        time: beatTime,
+        kind: 'beat',
+        beatNum: beatInBar + 1
+      });
+
+      const keyData = getResolvedKeyData(item.keyIdx);
+      const midiInfo = computeVoicingMidis(keyData, item.type, item.forcedFirstLowMidi);
+
+      // 2. 根据 4小节网格 vs 2小节标准网格 以及 正拍 vs Charleston Swing 切分调度电钢与贝斯
+      if (state.barGrid === 4) {
+        // 每小节 1 个和弦 (4 拍/和弦)：beatInRow 0..3 -> c0, 4..7 -> c1, 8..11 -> c2, 12..15 -> c3
+        const cIdx = Math.floor(beatInRow / 4);
+        const chordMidis = midiInfo.progression[cIdx];
+
+        if (state.compFeel === 'block') {
+          if (beatInBar === 0) {
+            scheduleFullChordAt(ctx, chordMidis.rightMidis, chordMidis.bassMidi, beatTime, secPerBeat * 3.7, true);
+            pushCardHighlightEvent(beatTime, item, keyData, midiInfo, cIdx);
+          }
+        } else {
+          // Charleston 爵士切分：第 1 拍正拍短促落键 + 第 2 拍反拍 (2-and, +0.62拍) 切分延音；贝斯走 1、3 拍 Two-Feel！
+          if (beatInBar === 0) {
+            // Beat 1 正拍：电钢短促落键 + 贝斯根音
+            scheduleFullChordAt(ctx, chordMidis.rightMidis, chordMidis.bassMidi, beatTime, secPerBeat * 0.95, true);
+            pushCardHighlightEvent(beatTime, item, keyData, midiInfo, cIdx);
+          } else if (beatInBar === 1) {
+            // Beat 2-and (Swing 八分反拍)：电钢切分长音
+            const andOf2 = beatTime + secPerBeat * SWING_RATIO;
+            scheduleFullChordAt(ctx, chordMidis.rightMidis, null, andOf2, secPerBeat * 1.9, false);
+            pushCardHighlightEvent(andOf2, item, keyData, midiInfo, cIdx);
+          } else if (beatInBar === 2 && state.playWithBass) {
+            // Beat 3 贝斯轻柔再点一下根音维持律动推进
+            scheduleJazzBass(ctx, chordMidis.bassMidi, beatTime, secPerBeat * 1.7, 0.22);
+          }
+        }
+      } else {
+        // 2小节标准网格（每小节 2 个和弦，每和弦 2 拍）：
+        // 小节1: beat 0,1 -> IIm9 (c0); beat 2,3 -> V13 (c1)
+        // 小节2: beat 4,5 -> Imaj9 (c2); beat 6,7 -> I6/9 (c3)
+        if (state.compFeel === 'block') {
+          if (beatInRow % 2 === 0) {
+            const cIdx = beatInRow / 2;
+            const chordMidis = midiInfo.progression[cIdx];
+            scheduleFullChordAt(ctx, chordMidis.rightMidis, chordMidis.bassMidi, beatTime, secPerBeat * 1.85, true);
+            pushCardHighlightEvent(beatTime, item, keyData, midiInfo, cIdx);
+          }
+        } else {
+          // 2小节标准网格下的地道 Charleston 提前切分抢拍 (Anticipation)：
+          // Beat 1 (beatInBar===0) 正拍弹该小节第1个和弦 (IIm9 或 Imaj9)
+          // Beat 2-and (beatInBar===1 + 0.62拍) 提前半拍抢入该小节第2个和弦 (V13 或 I6/9)！贝斯仍在 Beat 3 正拍稳稳托底！
+          const barIdx = Math.floor(beatInRow / 4); // 0 或 1
+          const firstChordIdx = barIdx * 2;         // 0 或 2
+          const secondChordIdx = barIdx * 2 + 1;    // 1 或 3
+
+          if (beatInBar === 0) {
+            const cm = midiInfo.progression[firstChordIdx];
+            scheduleFullChordAt(ctx, cm.rightMidis, cm.bassMidi, beatTime, secPerBeat * 1.35, true);
+            pushCardHighlightEvent(beatTime, item, keyData, midiInfo, firstChordIdx);
+          } else if (beatInBar === 1) {
+            // 2-and 提前半拍抢进第2个和弦（右手/左手伴奏和弦抢拍）
+            const andOf2 = beatTime + secPerBeat * SWING_RATIO;
+            const cm2 = midiInfo.progression[secondChordIdx];
+            scheduleFullChordAt(ctx, cm2.rightMidis, null, andOf2, secPerBeat * 2.1, false);
+            pushCardHighlightEvent(andOf2, item, keyData, midiInfo, secondChordIdx);
+          } else if (beatInBar === 2 && state.playWithBass) {
+            // Beat 3 正拍：贝斯稳稳落在第2个和弦的根音上，形成绝妙的爵士声部交错律动！
+            const cm2 = midiInfo.progression[secondChordIdx];
+            scheduleJazzBass(ctx, cm2.bassMidi, beatTime, secPerBeat * 1.85, 0.29);
+          }
+        }
+      }
+    }
+
+    function pushCardHighlightEvent(time, item, keyData, midiInfo, cIdx) {
+      player.uiQueue.push({
+        time,
+        kind: 'chord',
+        cardId: `${item.rowDomId}-c${cIdx}`,
+        rowDomId: item.rowDomId,
+        keyData,
+        type: item.type,
+        cIdx,
+        chordMidis: midiInfo.progression[cIdx]
+      });
+    }
+
+    function processUiQueueFrame() {
+      if (!player.isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      while (player.uiQueue.length && player.uiQueue[0].time <= now + 0.015) {
+        const ev = player.uiQueue.shift();
+        if (ev.kind === 'beat') {
+          for (let b = 1; b <= 4; b++) {
+            const dot = document.getElementById(`beatDot${b}`);
+            if (!dot) continue;
+            dot.classList.remove('beat-dot-active', 'beat-dot-hihat');
+            if (b === ev.beatNum) {
+              dot.classList.add((b === 2 || b === 4) ? 'beat-dot-hihat' : 'beat-dot-active');
+            }
+          }
+        } else if (ev.kind === 'chord') {
+          document.querySelectorAll('.playing-card').forEach(el => el.classList.remove('playing-card'));
+          const cardEl = document.getElementById(ev.cardId);
+          if (cardEl) {
+            cardEl.classList.add('playing-card');
+            // 全局跟练时平滑跟随视口滚动
+            if (player.mode === 'global') {
+              const rect = cardEl.getBoundingClientRect();
+              if (rect.top < 145 || rect.bottom > window.innerHeight - (state.livePianoOpen ? 160 : 30)) {
+                cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          updateLivePianoBarWithChord(ev.keyData, ev.type, ev.cIdx, ev.chordMidis);
+        }
+      }
+      requestAnimationFrame(processUiQueueFrame);
+    }
+
+    // =========================================================================
+    // 6. 级数语义着色、排版与带 C4 锚点 / E3–C5 黄金区标示的矢量钢琴键盘
+    // =========================================================================
+    function getDegreeCategory(degStr) {
+      if (degStr === '3' || degStr === '♭3') return 'third';
+      if (degStr === '7' || degStr === '♭7' || degStr === '6') return 'seventh';
+      if (degStr === '♭9' || degStr === '♯9' || degStr === '♭13') return 'altered';
+      return 'extension';
+    }
+
+    function getDegreeBadgeClass(degStr) {
+      const cat = getDegreeCategory(degStr);
+      if (cat === 'third') {
+        return 'bg-amber-100 text-amber-900 border-amber-300/90 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700/70';
+      }
+      if (cat === 'seventh') {
+        return 'bg-teal-100 text-teal-900 border-teal-300/90 dark:bg-teal-950/80 dark:text-teal-200 dark:border-teal-700/70';
+      }
+      if (cat === 'altered') {
+        return 'bg-rose-100 text-rose-900 border-rose-300/95 dark:bg-rose-950/85 dark:text-rose-200 dark:border-rose-700/80';
+      }
+      return 'bg-stone-100 text-stone-700 border-stone-300/80 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600';
+    }
+
+    function getKeyFillColor(cat) {
+      if (cat === 'third') return '#D97706';     // 琥珀金 (3音导音)
+      if (cat === 'seventh') return '#0D9488';   // 青蓝色 (7/6音导音)
+      if (cat === 'altered') return '#E11D48';   // 玫瑰红 (V7alt 变化张力)
+      return '#6366F1';                          // 靛青色 (5/9/13自然延伸)
+    }
+
+    function formatNoteHTML(noteStr, midi = null) {
+      const rootChar = noteStr.charAt(0);
+      const acc = noteStr.slice(1);
+      const hint = ENHARMONIC_WHITE_HINT[noteStr];
+      const octLabel = midi !== null
+        ? `<sub class="text-[0.45em] font-mono font-semibold text-stone-400 dark:text-gray-500 ml-[1px] select-none">${midiToNoteOctaveLabel(midi, noteStr)}</sub>`
+        : '';
+      return `<span>${rootChar}</span>${acc ? `<span class="accidental">${acc}</span>` : ''}${octLabel}${
+        hint ? `<span class="text-[10px] font-normal text-stone-400 dark:text-gray-500 ml-0.5">${hint}</span>` : ''
+      }`;
+    }
+
+    function formatChordNameHTML(name) {
+      return name
+        .replace(/([♭♯])/g, '<span class="accidental">$1</span>')
+        .replace(/(maj9|m9|13|6\/9|7\(.*?\))/g, '<span class="font-bold text-[0.86em] opacity-95 ml-[1px]">$1</span>');
+    }
+
+    function renderMotionChipHTML(motion) {
+      if (!state.showVoiceLead || !motion) {
+        return `<span class="h-3.5 block"></span>`;
+      }
+      if (motion === 'keep') {
+        return `<span class="h-3.5 text-[10px] font-bold text-stone-400 dark:text-gray-500 flex items-center justify-center gap-0.5" title="共同音手指原地保留">●</span>`;
+      }
+      if (motion === 'half') {
+        return `<span class="h-3.5 text-[10px] font-mono font-extrabold text-rose-600 dark:text-rose-400 flex items-center justify-center" title="下行半音">↓½</span>`;
+      }
+      if (motion === 'up_half') {
+        return `<span class="h-3.5 text-[10px] font-mono font-extrabold text-rose-600 dark:text-rose-400 flex items-center justify-center" title="上行半音至♯9">↑½</span>`;
+      }
+      if (motion === 'whole') {
+        return `<span class="h-3.5 text-[10px] font-mono font-extrabold text-amber-700 dark:text-amber-400 flex items-center justify-center" title="下行全音">↓1</span>`;
+      }
+      if (motion === 'm3') {
+        return `<span class="h-3.5 text-[10px] font-mono font-extrabold text-amber-700 dark:text-amber-400 flex items-center justify-center" title="下行小三度 (♯9解决至5音)">↓1½</span>`;
+      }
+      return `<span class="h-3.5 block"></span>`;
+    }
+
+    /**
+     * 卡片内嵌双八度+ 矢量琴键图（C3 = 48 至 F5 = 77，共 18 个白键）
+     * - 明确标出 C4 中央 C 锚点
+     * - 顶部柔和琥珀色带标示 E3 (52) – C5 (72) 黄金音区范围，两侧超出区域微暗化
+     */
+    function buildAnchoredMiniKeyboardSVG(rightMidis, degrees) {
+      const startMidi = 48; // C3
+      const endMidi = 77;   // F5
+      const isBlack = pc => [1, 3, 6, 8, 10].includes(pc);
+
+      const activeMap = new Map();
+      rightMidis.forEach((m, i) => activeMap.set(m, getDegreeCategory(degrees[i])));
+
+      const whiteKeys = [];
+      for (let m = startMidi; m <= endMidi; m++) {
+        if (!isBlack(m % 12)) whiteKeys.push(m);
+      }
+
+      const wW = 12;
+      const topBarH = 5;
+      const wH = 38;
+      const bW = 7.6;
+      const bH = 23;
+      const totalW = whiteKeys.length * wW;
+      const totalH = wH + topBarH;
+
+      const midiToWhiteX = {};
+      let whiteRects = '';
+
+      whiteKeys.forEach((m, idx) => {
+        const x = idx * wW;
+        midiToWhiteX[m] = x;
+        const cat = activeMap.get(m);
+        const inGolden = (m >= 52 && m <= 72); // E3..C5
+
+        let fill;
+        if (cat) {
+          fill = getKeyFillColor(cat);
+        } else if (state.darkMode) {
+          fill = inGolden ? '#282C34' : '#1E2128';
+        } else {
+          fill = inGolden ? '#FFFFFF' : '#F1EFEA';
+        }
+
+        const stroke = state.darkMode ? '#3E4452' : '#D6D2C8';
+        // C4 (MIDI 60) 明确标出 C4 字样
+        let c4Marker = '';
+        if (m === 60) {
+          const textFill = cat ? '#FFFFFF' : '#D97706';
+          c4Marker = `<text x="${x + wW / 2}" y="${topBarH + wH - 3.5}" text-anchor="middle" font-size="6.8" font-family="Inter, sans-serif" font-weight="800" fill="${textFill}">C4</text>`;
+        }
+
+        whiteRects += `<rect x="${x}" y="${topBarH}" width="${wW}" height="${wH}" rx="1.4" fill="${fill}" stroke="${stroke}" stroke-width="0.75"/>${c4Marker}`;
+      });
+
+      // 顶部 E3 (MIDI 52) 至 C5 (MIDI 72) 黄金音区指示色带
+      const e3X = midiToWhiteX[52] ?? 0;
+      const c5RightX = (midiToWhiteX[72] ?? totalW) + wW;
+      const goldenBand = `
+        <rect x="0" y="0" width="${totalW}" height="${topBarH - 1}" fill="${state.darkMode ? '#1F232B' : '#E7E2D8'}" rx="1"/>
+        <rect x="${e3X}" y="0" width="${c5RightX - e3X}" height="${topBarH - 1}" fill="${state.darkMode ? '#B45309' : '#F59E0B'}" opacity="0.65" rx="1"/>
+      `;
+
+      let blackRects = '';
+      for (let m = startMidi; m <= endMidi; m++) {
+        if (isBlack(m % 12)) {
+          const leftX = midiToWhiteX[m - 1];
+          if (leftX !== undefined) {
+            const x = leftX + wW - bW / 2;
+            const cat = activeMap.get(m);
+            const fill = cat ? getKeyFillColor(cat) : (state.darkMode ? '#111318' : '#262320');
+            const stroke = cat ? '#FFFFFF' : '#18181B';
+            blackRects += `<rect x="${x.toFixed(1)}" y="${topBarH}" width="${bW}" height="${bH}" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="0.6"/>`;
+          }
+        }
+      }
+
+      return `
+        <div class="mt-2 pt-1.5 border-t border-stone-100 dark:border-gray-800/80">
+          <svg viewBox="0 0 ${totalW} ${totalH}" class="w-full h-auto rounded overflow-hidden select-none" aria-label="C3至F5黄金音区键盘图示">
+            ${goldenBand}
+            ${whiteRects}
+            ${blackRects}
+          </svg>
+        </div>
+      `;
+    }
+
+    // 底部 C2–C6 全景实时大键盘渲染
+    function renderLiveKeyboardSVG(highlightRight = [], highlightDegrees = [], highlightBass = null) {
+      const wrap = document.getElementById('fullKeyboardSvgWrap');
+      if (!wrap) return;
+
+      const startMidi = 36; // C2
+      const endMidi = 84;   // C6
+      const isBlack = pc => [1, 3, 6, 8, 10].includes(pc);
+
+      const rightMap = new Map();
+      highlightRight.forEach((m, idx) => rightMap.set(m, highlightDegrees[idx] || ''));
+
+      const whiteKeys = [];
+      for (let m = startMidi; m <= endMidi; m++) {
+        if (!isBlack(m % 12)) whiteKeys.push(m);
+      }
+
+      const wW = 24;
+      const topBarH = 7;
+      const wH = 84;
+      const bW = 15;
+      const bH = 52;
+      const totalW = whiteKeys.length * wW;
+
+      const getKeyColor = (m) => {
+        if (state.playWithBass && highlightBass === m) return '#57534E';
+        if (!rightMap.has(m)) return null;
+        return getKeyFillColor(getDegreeCategory(rightMap.get(m)));
+      };
+
+      const midiToWhiteX = {};
+      let whiteSvg = '';
+      whiteKeys.forEach((m, i) => {
+        const x = i * wW;
+        midiToWhiteX[m] = x;
+        const hl = getKeyColor(m);
+        const inGolden = (m >= 52 && m <= 72);
+        const fill = hl || (state.darkMode
+          ? (inGolden ? '#F9FAFB' : '#D1D5DB')
+          : (inGolden ? '#FFFFFF' : '#F3F1EC'));
+        const stroke = state.darkMode ? '#4B5563' : '#D6D3D1';
+
+        const isC = (m % 12 === 0);
+        const oct = Math.floor(m / 12) - 1;
+        const cLabel = isC
+          ? `<text x="${x + wW / 2}" y="${topBarH + wH - 6}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${hl ? '#FFFFFF' : (m === 60 ? '#D97706' : '#9CA3AF')}">${m === 60 ? 'C4★' : `C${oct}`}</text>`
+          : '';
+        const degText = rightMap.has(m)
+          ? `<text x="${x + wW / 2}" y="${topBarH + wH - 20}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">${rightMap.get(m)}</text>`
+          : '';
+
+        whiteSvg += `
+          <g class="cursor-pointer" onclick="playSinglePianoKey(${m})">
+            <rect x="${x}" y="${topBarH}" width="${wW}" height="${wH}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
+            ${cLabel}
+            ${degText}
+          </g>
+        `;
+      });
+
+      const e3X = midiToWhiteX[52] ?? 0;
+      const c5RightX = (midiToWhiteX[72] ?? totalW) + wW;
+      const goldenHeader = `
+        <rect x="0" y="0" width="${totalW}" height="${topBarH - 1.5}" fill="${state.darkMode ? '#272A34' : '#E5E0D5'}" rx="2"/>
+        <rect x="${e3X}" y="0" width="${c5RightX - e3X}" height="${topBarH - 1.5}" fill="#D97706" rx="2"/>
+      `;
+
+      let blackSvg = '';
+      for (let m = startMidi; m <= endMidi; m++) {
+        if (isBlack(m % 12)) {
+          const leftX = midiToWhiteX[m - 1];
+          if (leftX !== undefined) {
+            const x = leftX + wW - bW / 2;
+            const hl = getKeyColor(m);
+            const fill = hl || '#1F2937';
+            const degText = rightMap.has(m)
+              ? `<text x="${x + bW / 2}" y="${topBarH + bH - 8}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">${rightMap.get(m)}</text>`
+              : '';
+            blackSvg += `
+              <g class="cursor-pointer" onclick="playSinglePianoKey(${m})">
+                <rect x="${x}" y="${topBarH}" width="${bW}" height="${bH}" rx="2.5" fill="${fill}" stroke="#111827" stroke-width="1"/>
+                ${degText}
+              </g>
+            `;
+          }
+        }
+      }
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${totalW} ${topBarH + wH}" class="w-full min-w-[660px] h-auto select-none">
+          ${goldenHeader}
+          ${whiteSvg}
+          ${blackSvg}
+        </svg>
+      `;
+    }
+
+    function playSinglePianoKey(midi) {
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime + 0.004;
+      if (midi < 48 && state.bassType !== 'mute') {
+        scheduleJazzBass(ctx, midi, now, 1.1, 0.30);
+      } else {
+        const singleDamper = ctx.createGain();
+        singleDamper.gain.value = 1.0;
+        singleDamper.connect(masterBus.keysInput);
+        triggerSelectedKeyVoice(ctx, midi, now, 1.15, 0.21, singleDamper);
+      }
+    }
+
+    function updateLivePianoBarWithChord(keyData, type, cIdx, chordMidis) {
+      const chordObj = keyData.chords[cIdx];
+      const notes = getChordNotes(chordObj, type);
+      const degrees = getDegreesForType(type, state.domColor)[cIdx];
+      const infoEl = document.getElementById('liveChordInfo');
+      if (infoEl) {
+        const bassTxt = state.playWithBass ? ` · 贝斯根音 [${keyData.roots[cIdx]}2]` : ' · 纯无根音四声部';
+        infoEl.textContent = `${keyData.key}大调 (Type ${type}) · ${chordObj.name}：${notes.join(' - ')}${bassTxt}`;
+      }
+      renderLiveKeyboardSVG(chordMidis.rightMidis, degrees, chordMidis.bassMidi);
+    }
+
+    // =========================================================================
+    // 7. 渲染智能乐理提示条、公式面板与 12 调卡片
+    // =========================================================================
+    function renderSmartTipBanners() {
+      const wrap = document.getElementById('smartTipBanner');
+      const tips = [];
+
+      if (state.pathMode === 'wholeStep') {
+        tips.push(`
+          <div class="px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/45 border border-teal-300/80 dark:border-teal-800/70 text-xs sm:text-sm text-teal-950 dark:text-teal-200 flex items-center gap-2.5">
+            <span class="text-base">💡</span>
+            <div>
+              <strong>全音下行连续转调秘诀（Tune Up / Solar 核心连接）：</strong>
+              前一个调的 <code class="px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900 font-bold">Imaj9</code> 保持 <strong>5、9 音手指原地不动</strong>，只需将 <strong>3、7 音同时降半音</strong>，原地即变成下一个调的 <code class="px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900 font-bold">IIm9</code>！
+            </div>
+          </div>
+        `);
+      }
+
+      if (state.domColor !== 'nat') {
+        const label = state.domColor === 'b9b13' ? 'V7(♭9♭13)' : 'V7(♯9♭13)';
+        tips.push(`
+          <div class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300/80 dark:border-rose-800/70 text-xs sm:text-sm text-rose-950 dark:text-rose-200 flex items-center gap-2.5">
+            <span class="text-base">🔥</span>
+            <div>
+              <strong>变化属和弦 ${label} 骨架解耦法则：</strong>
+              死死锁住属和弦的 <strong>3 音与 ♭7 音（导音三全音骨架）不动</strong>，仅把自然 V13 中的 <strong>9 音与 13 音半音移动为玫瑰色变化张力音</strong>，解决至 Imaj9 时全部顺滑半音下行！
+            </div>
+          </div>
+        `);
+      }
+
+      if (state.blindMode) {
+        tips.push(`
+          <div class="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/45 border border-amber-300 dark:border-amber-800/70 text-xs sm:text-sm text-amber-950 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🎯</span>
+              <span><strong>级数盲练已开启：</strong>所有具体音名与琴键已遮盖。先看着级数在真钢琴上弹出和弦，<strong>点击任意卡片</strong>可临时发声并偷看核对。</span>
+            </div>
+            <button onclick="resetBlindRevealed()" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 text-xs">
+              重新全部遮盖
+            </button>
+          </div>
+        `);
+      }
+
+      wrap.innerHTML = tips.join('');
+    }
+
+    function renderFormulaBanner() {
+      const banner = document.getElementById('formulaBanner');
+      const vTitle = state.domColor === 'nat' ? 'V 13' : (state.domColor === 'b9b13' ? 'V7(♭9♭13)' : 'V7(♯9♭13)');
+      const stageNames = ['II m9', vTitle, 'I maj9', 'I 6/9'];
+
+      const buildFormulaLine = (type) => {
+        const degMatrix = getDegreesForType(type, state.domColor);
+        const motions = getVoiceMotionsForType(type, state.domColor);
+
+        const boxes = degMatrix.map((degs, sIdx) => {
+          const pills = degs.map((d, nIdx) => {
+            const m = motions[sIdx][nIdx];
+            const dot = (state.showVoiceLead && m && m !== 'keep')
+              ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block mr-0.5"></span>`
+              : '';
+            return `<span class="px-1.5 py-0.5 rounded border text-[11px] font-bold inline-flex items-center ${getDegreeBadgeClass(d)}">${dot}${d}</span>`;
+          }).join('');
+
+          const arrow = sIdx < 3
+            ? `<span class="text-stone-400 dark:text-gray-500 text-xs px-0.5 hidden sm:inline">→</span>`
+            : '';
+
+          return `
+            <div class="flex items-center gap-1">
+              <div class="px-2.5 py-1.5 rounded-xl bg-stone-50 dark:bg-gray-900/75 border border-stone-200/90 dark:border-gray-700/80 flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold text-stone-700 dark:text-gray-200 whitespace-nowrap">${stageNames[sIdx]}</span>
+                <div class="flex items-center gap-1">${pills}</div>
+              </div>
+              ${arrow}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${type === 'A' ? 'bg-amber-600 text-white' : 'bg-indigo-600 text-white'}">
+                Type ${type} (${type === 'A' ? '3音起手' : '7音起手'})
+              </span>
+              <span class="text-xs text-stone-500 dark:text-gray-400 font-medium">由低到高公式：</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">${boxes}</div>
+          </div>
+        `;
+      };
+
+      let linesHTML = '';
+      if (state.voicingMode === 'A') {
+        linesHTML = buildFormulaLine('A');
+      } else if (state.voicingMode === 'B') {
+        linesHTML = buildFormulaLine('B');
+      } else {
+        linesHTML = `
+          <div class="space-y-2.5">
+            ${buildFormulaLine('A')}
+            <div class="border-t border-stone-200/70 dark:border-gray-800 pt-2.5">${buildFormulaLine('B')}</div>
+          </div>
+        `;
+      }
+
+      const handLabel = state.handMode === 'RH'
+        ? '当前指法：右手过渡练习 (1=拇指 → 5=小指)'
+        : (state.handMode === 'LH' ? '当前指法：左手实战伴奏 (5=小指 → 1=拇指)' : '当前已隐藏指法数字');
+
+      banner.innerHTML = `
+        ${linesHTML}
+        <div class="mt-3 pt-2.5 border-t border-stone-200/70 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-gray-400">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-700">3/♭3</span>3音导音</span>
+            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold bg-teal-100 text-teal-900 border-teal-300 dark:bg-teal-950 dark:text-teal-200 dark:border-teal-700">7/♭7/6</span>7与6音导音</span>
+            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold bg-stone-100 text-stone-700 border-stone-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600">5/9/13</span>自然延伸</span>
+            <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950 dark:text-rose-200 dark:border-rose-700">♭9/♯9/♭13</span>变化张力</span>
+            <span class="inline-flex items-center gap-1 ml-1 text-[11px]"><i class="w-3 h-1.5 rounded bg-amber-500/75 inline-block"></i>琴键顶栏橙带 = E3–C5 黄金音区</span>
+          </div>
+          <div class="text-[11px] font-semibold text-stone-600 dark:text-gray-300">${handLabel}</div>
+        </div>
+      `;
+    }
+
+    // 生成单张和弦卡片 HTML（主谱面与闪卡揭晓共用同一套高水准视觉组件）
+    function buildSingleChordCardHTML({ cardId, onclickAttr, chordObj, type, cIdx, chordMidis, isBlindHidden }) {
+      const notes = getChordNotes(chordObj, type);
+      const degrees = getDegreesForType(type, state.domColor)[cIdx];
+      const motions = getVoiceMotionsForType(type, state.domColor)[cIdx];
+      const fingers = state.handMode !== 'OFF' ? FINGERINGS[state.handMode][type][cIdx] : null;
+
+      const cellsHTML = notes.map((noteStr, nIdx) => {
+        const degStr = degrees[nIdx];
+        const motion = motions[nIdx];
+        const midiVal = chordMidis.rightMidis[nIdx];
+        const isMoved = state.showVoiceLead && motion && motion !== 'keep';
+
+        const cellBg = isMoved
+          ? 'bg-rose-50/55 border-rose-200/90 dark:bg-rose-950/20 dark:border-rose-800/60'
+          : 'bg-stone-50/95 border-stone-200/85 dark:bg-gray-800/65 dark:border-gray-700/70';
+
+        const noteInner = isBlindHidden
+          ? `<span class="note-text font-extrabold text-stone-300 dark:text-gray-600 select-none">?</span>`
+          : `<div class="note-text font-extrabold tracking-tight text-stone-900 dark:text-white flex items-baseline justify-center">${formatNoteHTML(noteStr, midiVal)}</div>`;
+
+        const fingerHTML = fingers
+          ? `<span class="mt-1 text-[10px] font-mono font-bold ${state.handMode === 'LH' ? 'text-indigo-600 dark:text-indigo-400' : 'text-stone-400 dark:text-gray-500'}">${fingers[nIdx]}</span>`
+          : '';
+
+        return `
+          <div class="note-cell rounded-xl border ${cellBg} flex flex-col items-center justify-between px-0.5 transition-colors">
+            ${renderMotionChipHTML(motion)}
+            <div class="min-h-[1.55em] flex items-center justify-center my-0.5">
+              ${noteInner}
+            </div>
+            <span class="degree-pill px-1.5 py-0.5 rounded-md border font-bold tracking-tight ${getDegreeBadgeClass(degStr)}">${degStr}</span>
+            ${fingerHTML}
+          </div>
+        `;
+      }).join('');
+
+      const kbdHTML = (state.showMiniKbd && !isBlindHidden)
+        ? buildAnchoredMiniKeyboardSVG(chordMidis.rightMidis, degrees)
+        : '';
+
+      return `
+        <div ${cardId ? `id="${cardId}"` : ''} ${onclickAttr ? `onclick="${onclickAttr}"` : ''}
+          class="chord-card-item group cursor-pointer rounded-2xl border border-stone-200/95 dark:border-gray-700/90 bg-white dark:bg-night-card p-2.5 sm:p-3 shadow-sm hover:shadow-md hover:border-amber-400 dark:hover:border-amber-500/80 transition-all select-none flex flex-col justify-between">
+          <div class="flex items-baseline justify-between mb-1.5 px-0.5">
+            <div class="chord-title font-extrabold text-stone-900 dark:text-white tracking-tight group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
+              ${formatChordNameHTML(chordObj.name)}
+            </div>
+            <span class="text-[10px] font-bold tracking-wider uppercase text-stone-400 dark:text-gray-500">
+              ${STAGE_ROMANS[cIdx]}
+            </span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            ${cellsHTML}
+          </div>
+          ${kbdHTML}
+        </div>
+      `;
+    }
+
+    function renderAllSheets() {
+      renderSmartTipBanners();
+      renderFormulaBanner();
+
+      const sections = buildActiveSections();
+      const container = document.getElementById('sheetsContainer');
+
+      container.innerHTML = sections.map(sec => {
+        const rowsHTML = sec.rows.map((rowCfg, rIdx) => {
+          const { keyIdx, type, forcedFirstLowMidi = null, octaveFolded = false } = rowCfg;
+          const keyData = getResolvedKeyData(keyIdx);
+          const midiInfo = computeVoicingMidis(keyData, type, forcedFirstLowMidi);
+          const rowDomId = `${sec.id}-row-${rIdx}-${keyIdx}-${type}`;
+
+          const isSingleOnceActive = player.isPlaying && player.mode === 'singleOnce' && player.playlist[0]?.rowDomId === rowDomId;
+          const isSingleLoopActive = player.isPlaying && player.mode === 'singleLoop' && player.playlist[0]?.rowDomId === rowDomId;
+
+          const posBadgeCls = type === 'A'
+            ? 'bg-amber-100 text-amber-900 border-amber-300/80 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800/60'
+            : 'bg-indigo-100 text-indigo-900 border-indigo-300/80 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800/60';
+
+          const regBadgeCls = midiInfo.registerStatus.level === 'optimal'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60'
+            : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60';
+
+          const foldTagHTML = octaveFolded
+            ? `<div class="mt-1 px-1.5 py-0.5 rounded bg-teal-100/90 dark:bg-teal-950 text-teal-900 dark:text-teal-300 text-[10px] font-bold inline-flex items-center gap-0.5" title="为防止跌破 E3 浑浊区，此处自动上移一个八度折返">↑ 八度折返保通透</div>`
+            : '';
+
+          const forcedArg = forcedFirstLowMidi === null ? 'null' : forcedFirstLowMidi;
+
+          const cardsHTML = keyData.chords.map((chordObj, cIdx) => {
+            const cardId = `${rowDomId}-c${cIdx}`;
+            const isBlindHidden = state.blindMode && !state.revealedCards.has(cardId);
+            return buildSingleChordCardHTML({
+              cardId,
+              onclickAttr: `handleCardClick('${cardId}', ${keyIdx}, '${type}', ${cIdx}, ${forcedArg})`,
+              chordObj,
+              type,
+              cIdx,
+              chordMidis: midiInfo.progression[cIdx],
+              isBlindHidden
+            });
+          }).join('');
+
+          const userShift = state.manualOctaveShift[`${keyIdx}-${type}`] || 0;
+
+          return `
+            <div id="${rowDomId}" class="key-row-card rounded-2xl border border-paper-border dark:border-night-border bg-stone-100/60 dark:bg-gray-900/45 p-2.5 sm:p-3 transition-colors">
+              <div class="flex flex-col lg:flex-row lg:items-stretch gap-2.5">
+                
+                <!-- 左侧：大字调名 + 黄金音区诊断 + 8va微调 + 试听/单调死磕循环 -->
+                <div class="lg:w-44 shrink-0 flex flex-row lg:flex-col items-center lg:items-start justify-between bg-white dark:bg-night-card rounded-xl border border-stone-200/85 dark:border-gray-800 px-3 py-2.5 gap-2">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="text-[11px] font-mono font-bold text-stone-400 dark:text-gray-500">#${keyData.num}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${posBadgeCls}">Type ${type}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${regBadgeCls}" title="${midiInfo.registerStatus.tip}">
+                        ${midiInfo.registerStatus.tag}
+                      </span>
+                    </div>
+
+                    <div class="flex items-baseline gap-1 pt-0.5">
+                      <span class="key-title font-serif font-extrabold text-stone-900 dark:text-white tracking-tight">
+                        ${formatNoteHTML(keyData.key)}
+                      </span>
+                      <span class="text-xs font-semibold text-stone-400 dark:text-gray-500">大调</span>
+                      ${keyData.subHint ? `<span class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">(${keyData.subHint})</span>` : ''}
+                    </div>
+                    ${foldTagHTML}
+                  </div>
+
+                  <!-- 底部控制：试听 + 单调循环 + 8va 八度微调 -->
+                  <div class="no-print flex lg:flex-col items-center lg:items-stretch gap-1.5 w-auto lg:w-full">
+                    <div class="flex items-center gap-1">
+                      <button onclick="event.stopPropagation(); playSingleRow('${rowDomId}', ${keyIdx}, '${type}', ${forcedArg}, false)"
+                        class="flex-1 px-2 py-1 rounded-lg text-xs font-bold border transition flex items-center justify-center gap-1 ${
+                          isSingleOnceActive
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : 'bg-stone-100 dark:bg-gray-800 text-stone-700 dark:text-gray-300 border-stone-200 dark:border-gray-700 hover:bg-amber-50 hover:text-amber-800 dark:hover:bg-gray-700'
+                        }">
+                        <span>${isSingleOnceActive ? '⏹' : '▶ 试听'}</span>
+                      </button>
+
+                      <button onclick="event.stopPropagation(); playSingleRow('${rowDomId}', ${keyIdx}, '${type}', ${forcedArg}, true)"
+                        title="按当前 Swing 律动无限循环此调，专治薄弱调卡壳"
+                        class="px-2 py-1 rounded-lg text-xs font-bold border transition flex items-center justify-center ${
+                          isSingleLoopActive
+                            ? 'bg-teal-600 text-white border-teal-600'
+                            : 'bg-stone-100 dark:bg-gray-800 text-stone-600 dark:text-gray-300 border-stone-200 dark:border-gray-700 hover:bg-teal-50 hover:text-teal-800 dark:hover:bg-gray-700'
+                        }">
+                        <span>${isSingleLoopActive ? '⏹ 循环中' : '↻ 循环'}</span>
+                      </button>
+                    </div>
+
+                    <!-- 8va 手动八度微调 -->
+                    <div class="hidden sm:flex items-center justify-between px-1.5 py-0.5 rounded-lg bg-stone-50 dark:bg-gray-800/70 border border-stone-200/70 dark:border-gray-700/70 text-[10px] text-stone-500 dark:text-gray-400">
+                      <span>音区${userShift === 0 ? '' : (userShift > 0 ? ' +8va' : ' -8va')}</span>
+                      <div class="flex items-center gap-1">
+                        <button onclick="shiftRowOctave(${keyIdx}, '${type}', -1)" title="下移一个八度" class="px-1 rounded hover:bg-stone-200 dark:hover:bg-gray-700 font-mono font-bold">-8</button>
+                        <button onclick="shiftRowOctave(${keyIdx}, '${type}', 1)" title="上移一个八度" class="px-1 rounded hover:bg-stone-200 dark:hover:bg-gray-700 font-mono font-bold">+8</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 右侧：4 张和弦卡片 -->
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+                  ${cardsHTML}
+                </div>
+
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="space-y-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 px-1">
+              <h2 class="text-base sm:text-lg font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-amber-600 inline-block"></span>
+                <span>${sec.title}</span>
+              </h2>
+              <span class="text-xs text-stone-500 dark:text-gray-400">${sec.subtitle}</span>
+            </div>
+            <div class="space-y-2.5">${rowsHTML}</div>
+          </section>
+        `;
+      }).join('');
+
+      updateToolbarUI();
+    }
+
+    // =========================================================================
+    // 8. 交互控制与工具栏事件响应
+    // =========================================================================
+    function handleCardClick(cardId, keyIdx, type, cIdx, forcedFirstLowMidi) {
+      if (player.isPlaying) stopPlayback();
+
+      if (state.blindMode && !state.revealedCards.has(cardId)) {
+        state.revealedCards.add(cardId);
+        renderAllSheets();
+      }
+
+      const keyData = getResolvedKeyData(keyIdx);
+      const midiInfo = computeVoicingMidis(keyData, type, forcedFirstLowMidi);
+      const cm = midiInfo.progression[cIdx];
+
+      playChordImmediate(cm.rightMidis, cm.bassMidi, 1.45);
+
+      document.querySelectorAll('.playing-card').forEach(el => el.classList.remove('playing-card'));
+      const el = document.getElementById(cardId);
+      if (el) el.classList.add('playing-card');
+
+      updateLivePianoBarWithChord(keyData, type, cIdx, cm);
+    }
+
+    function shiftRowOctave(keyIdx, type, delta) {
+      const k = `${keyIdx}-${type}`;
+      const cur = state.manualOctaveShift[k] || 0;
+      const next = Math.max(-1, Math.min(1, cur + delta));
+      state.manualOctaveShift[k] = next;
+      renderAllSheets();
+    }
+
+    function setVoicingMode(m) {
+      stopPlayback();
+      state.voicingMode = m;
+      savePreferences();
+      renderAllSheets();
+    }
+
+    function setPathMode(p) {
+      stopPlayback();
+      state.pathMode = p;
+      if (p === 'random') reshuffleRandomKeys(false);
+      savePreferences();
+      renderAllSheets();
+    }
+
+    function reshuffleRandomKeys(shouldRender = true) {
+      const arr = [0,1,2,3,4,5,6,7,8,9,10,11];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.randomOrder = arr;
+      if (shouldRender) renderAllSheets();
+    }
+
+    function setDomColor(c) {
+      state.domColor = c;
+      savePreferences();
+      renderAllSheets();
+      if (state.fcOpen && state.fcCurrent) renderFlashcardContent();
+    }
+
+    function setHandMode(h) {
+      state.handMode = h;
+      savePreferences();
+      renderAllSheets();
+    }
+
+    function setFontSize(size) {
+      state.fontSize = size;
+      const body = document.getElementById('appBody');
+      body.classList.remove('scale-standard', 'scale-large', 'scale-xlarge');
+      body.classList.add(`scale-${size}`);
+      savePreferences();
+      updateToolbarUI();
+    }
+
+    function setBpm(val) {
+      const n = Math.max(50, Math.min(160, parseInt(val, 10) || 92));
+      state.bpm = n;
+      document.getElementById('bpmValue').textContent = n;
+      document.getElementById('bpmSlider').value = n;
+      savePreferences();
+    }
+
+    function adjustBpm(delta) {
+      setBpm(state.bpm + delta);
+    }
+
+    // 切换 6 款经典键盘主音色，并自动加载该音色最佳默认混音参数 + 立即发声试听体验
+    function selectPreset(presetKey, shouldAudition = true) {
+      if (!SYNTH_PRESETS[presetKey]) return;
+      state.synthPreset = presetKey;
+      const p = SYNTH_PRESETS[presetKey];
+      state.tone = p.tone;
+      state.chorusMix = p.chorus;
+      state.reverbMix = p.reverb;
+      state.strumMs = p.strumMs;
+      syncMasterBusParams();
+      savePreferences();
+      updateToolbarUI();
+      if (shouldAudition && !player.isPlaying) {
+        auditionCurrentPreset();
+      }
+    }
+
+    function resetSynthParamsToPreset() {
+      selectPreset(state.synthPreset, true);
+    }
+
+    function toggleMixerDrawer() {
+      state.mixerOpen = !state.mixerOpen;
+      document.getElementById('mixerDrawer').classList.toggle('hidden', !state.mixerOpen);
+      updateToolbarUI();
+    }
+
+    function setBassType(bType) {
+      state.bassType = bType;
+      state.playWithBass = bType !== 'mute';
+      savePreferences();
+      updateToolbarUI();
+      if (state.livePianoOpen) renderLiveKeyboardSVG();
+    }
+
+    function cycleBassAudio() {
+      const order = ['upright', 'fretless', 'mute'];
+      const next = order[(order.indexOf(state.bassType) + 1) % order.length];
+      setBassType(next);
+    }
+
+    function setStrumMs(ms) {
+      state.strumMs = ms;
+      savePreferences();
+      updateToolbarUI();
+    }
+
+    function updateSynthSlider(param, val) {
+      const n = parseInt(val, 10);
+      if (param === 'tone') state.tone = n;
+      else if (param === 'chorus') state.chorusMix = n;
+      else if (param === 'reverb') state.reverbMix = n;
+      else if (param === 'master') state.masterVol = n;
+      syncMasterBusParams();
+      savePreferences();
+      updateToolbarUI();
+    }
+
+    function setBarGrid(g) {
+      const wasPlaying = player.isPlaying;
+      const prevPlaylist = player.playlist;
+      const prevMode = player.mode;
+      if (wasPlaying) stopPlayback();
+      state.barGrid = g;
+      savePreferences();
+      updateToolbarUI();
+      if (wasPlaying) startPlaybackWithList(prevPlaylist, prevMode);
+    }
+
+    function setCompFeel(f) {
+      state.compFeel = f;
+      savePreferences();
+      updateToolbarUI();
+    }
+
+    function toggleBassAudio() {
+      state.playWithBass = !state.playWithBass;
+      savePreferences();
+      updateToolbarUI();
+      if (state.livePianoOpen) renderLiveKeyboardSVG();
+    }
+
+    function toggleHiHat() {
+      state.playHiHat = !state.playHiHat;
+      savePreferences();
+      updateToolbarUI();
+    }
+
+    function toggleMiniKbd() {
+      state.showMiniKbd = !state.showMiniKbd;
+      savePreferences();
+      renderAllSheets();
+    }
+
+    function toggleVoiceLead() {
+      state.showVoiceLead = !state.showVoiceLead;
+      savePreferences();
+      renderAllSheets();
+    }
+
+    function toggleBlindMode() {
+      state.blindMode = !state.blindMode;
+      state.revealedCards.clear();
+      renderAllSheets();
+    }
+
+    function resetBlindRevealed() {
+      state.revealedCards.clear();
+      renderAllSheets();
+    }
+
+    function toggleEnharmonic() {
+      state.useFSharp = !state.useFSharp;
+      savePreferences();
+      renderAllSheets();
+    }
+
+    function toggleLivePianoBar() {
+      state.livePianoOpen = !state.livePianoOpen;
+      document.getElementById('livePianoDrawer').classList.toggle('translate-y-full', !state.livePianoOpen);
+      updateToolbarUI();
+      if (state.livePianoOpen) renderLiveKeyboardSVG();
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      applyThemeClass();
+      savePreferences();
+      renderAllSheets();
+      if (state.livePianoOpen) renderLiveKeyboardSVG();
+    }
+
+    function applyThemeClass() {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.toggle('dark', state.darkMode);
+      htmlEl.classList.toggle('light', !state.darkMode);
+      document.getElementById('themeIcon').textContent = state.darkMode ? '☀️' : '🌙';
+      document.getElementById('themeText').textContent = state.darkMode ? '浅色' : '夜练';
+    }
+
+    function updatePlaybackButtonsUI() {
+      const gBtn = document.getElementById('btnGlobalPlay');
+      const gIcon = document.getElementById('globalPlayIcon');
+      const gText = document.getElementById('globalPlayText');
+      const vinylDisc = document.getElementById('vinylDisc');
+      if (vinylDisc) {
+        vinylDisc.classList.toggle('vinyl-spinning', player.isPlaying);
+      }
+      if (player.isPlaying && player.mode === 'global') {
+        gIcon.textContent = '⏹';
+        gText.textContent = '停止跟练';
+        gBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-500 transition flex items-center gap-1.5 shadow-sm';
+      } else {
+        gIcon.textContent = '▶';
+        gText.textContent = '全表跟练';
+        gBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 hover:opacity-90 transition flex items-center gap-1.5 shadow-sm';
+      }
+    }
+
+    // 同步顶部主控台、音色胶囊、混音抽屉与视图开关的全部 UI 状态
+    function updateToolbarUI() {
+      const enhLabel = document.getElementById('enharmonicLabel');
+      if (enhLabel) enhLabel.textContent = state.useFSharp ? 'F♯' : 'G♭';
+
+      // 6款经典键盘音色胶囊
+      document.querySelectorAll('.preset-pill').forEach(btn => {
+        const active = btn.dataset.preset === state.synthPreset;
+        btn.className = active
+          ? 'preset-pill px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all flex items-center gap-1 bg-amber-600 text-white shadow-sm'
+          : 'preset-pill px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 bg-stone-100 dark:bg-gray-800 text-stone-700 dark:text-gray-300 hover:bg-amber-50 dark:hover:bg-gray-700';
+      });
+
+      // 混音台抽屉按钮与参数显示
+      const mixerBtn = document.getElementById('btnMixerToggle');
+      if (mixerBtn) {
+        mixerBtn.className = state.mixerOpen
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold border border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700 transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-amber-50 dark:hover:bg-gray-700 transition flex items-center gap-1';
+      }
+
+      const presetMeta = SYNTH_PRESETS[state.synthPreset] || SYNTH_PRESETS.dx7;
+      const badgeEl = document.getElementById('mixerPresetBadge');
+      const descEl = document.getElementById('mixerPresetDesc');
+      if (badgeEl) badgeEl.textContent = presetMeta.name;
+      if (descEl) descEl.textContent = presetMeta.desc;
+
+      const bassSelect = document.getElementById('bassTypeSelect');
+      if (bassSelect) bassSelect.value = state.bassType;
+
+      document.querySelectorAll('.strum-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.strum, 10) === state.strumMs;
+        btn.className = active
+          ? 'strum-btn py-1 rounded text-[11px] font-extrabold transition bg-amber-600 text-white shadow-sm'
+          : 'strum-btn py-1 rounded text-[11px] font-bold transition text-stone-600 dark:text-gray-300 hover:bg-stone-100 dark:hover:bg-gray-700';
+      });
+
+      const syncSlider = (valId, sliderId, num) => {
+        const vEl = document.getElementById(valId);
+        const sEl = document.getElementById(sliderId);
+        if (vEl) vEl.textContent = `${num}%`;
+        if (sEl) sEl.value = num;
+      };
+      syncSlider('valTone', 'sliderTone', state.tone);
+      syncSlider('valChorus', 'sliderChorus', state.chorusMix);
+      syncSlider('valReverb', 'sliderReverb', state.reverbMix);
+      syncSlider('valMaster', 'sliderMaster', state.masterVol);
+
+      // BPM、小节网格与律动按钮
+      const bpmValEl = document.getElementById('bpmValue');
+      const bpmSliderEl = document.getElementById('bpmSlider');
+      if (bpmValEl) bpmValEl.textContent = state.bpm;
+      if (bpmSliderEl) bpmSliderEl.value = state.bpm;
+
+      document.querySelectorAll('.grid-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.grid, 10) === state.barGrid;
+        btn.className = active
+          ? 'grid-btn px-2 py-1 rounded-md font-extrabold transition bg-stone-900 text-white dark:bg-amber-500 dark:text-stone-950 shadow-sm'
+          : 'grid-btn px-2 py-1 rounded-md font-semibold transition text-stone-600 dark:text-gray-300 hover:bg-stone-100 dark:hover:bg-gray-700';
+      });
+
+      document.querySelectorAll('.feel-btn').forEach(btn => {
+        const active = btn.dataset.feel === state.compFeel;
+        btn.className = active
+          ? 'feel-btn px-2 py-1 rounded-md font-extrabold transition bg-amber-600 text-white shadow-sm'
+          : 'feel-btn px-2 py-1 rounded-md font-semibold transition text-stone-600 dark:text-gray-300 hover:bg-stone-100 dark:hover:bg-gray-700';
+      });
+
+      // 贝斯与 2&4 踩镲状态
+      const bassBtn = document.getElementById('btnBassAudio');
+      const bassTxt = document.getElementById('bassStatusText');
+      if (bassBtn && bassTxt) {
+        if (state.bassType === 'upright') {
+          bassTxt.textContent = '木贝斯';
+          bassBtn.className = 'px-2.5 py-1 rounded-lg font-bold border border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700 transition flex items-center gap-1';
+        } else if (state.bassType === 'fretless') {
+          bassTxt.textContent = '无品电贝斯';
+          bassBtn.className = 'px-2.5 py-1 rounded-lg font-bold border border-indigo-400 bg-indigo-50 text-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-700 transition flex items-center gap-1';
+        } else {
+          bassTxt.textContent = '关';
+          bassBtn.className = 'px-2.5 py-1 rounded-lg font-semibold border border-stone-300 dark:border-gray-700 bg-white/80 dark:bg-gray-800 text-stone-500 dark:text-gray-400 transition flex items-center gap-1';
+        }
+      }
+
+      const hhBtn = document.getElementById('btnHiHat');
+      const hhTxt = document.getElementById('hihatStatusText');
+      if (hhBtn && hhTxt) {
+        hhTxt.textContent = state.playHiHat ? '开' : '关';
+        hhBtn.className = state.playHiHat
+          ? 'px-2.5 py-1 rounded-lg font-bold border border-teal-400 bg-teal-50 text-teal-900 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-700 transition flex items-center gap-1'
+          : 'px-2.5 py-1 rounded-lg font-semibold border border-stone-300 dark:border-gray-700 bg-white/80 dark:bg-gray-800 text-stone-500 dark:text-gray-400 transition flex items-center gap-1';
+      }
+
+      // 把位视图 Tabs 与转调路径
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        const active = btn.dataset.mode === state.voicingMode;
+        btn.className = active
+          ? 'mode-tab px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-white dark:bg-gray-800 text-amber-700 dark:text-amber-400 shadow-sm'
+          : 'mode-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-gray-200';
+      });
+
+      const pathSel = document.getElementById('pathSelect');
+      if (pathSel) pathSel.value = state.pathMode;
+
+      const reshuffleBtn = document.getElementById('btnReshuffle');
+      if (reshuffleBtn) reshuffleBtn.classList.toggle('hidden', state.pathMode !== 'random');
+
+      // V13 / V7alt 变色开关
+      document.querySelectorAll('.dom-btn').forEach(btn => {
+        const active = btn.dataset.dom === state.domColor;
+        if (active) {
+          btn.className = state.domColor === 'nat'
+            ? 'dom-btn px-2 py-1 rounded-md font-extrabold transition bg-white dark:bg-gray-700 text-stone-900 dark:text-white shadow-sm'
+            : 'dom-btn px-2 py-1 rounded-md font-extrabold transition bg-rose-600 text-white shadow-sm';
+        } else {
+          btn.className = 'dom-btn px-2 py-1 rounded-md font-semibold transition text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-gray-200';
+        }
+      });
+
+      // 左右手指法与字号
+      document.querySelectorAll('.hand-btn').forEach(btn => {
+        const active = btn.dataset.hand === state.handMode;
+        btn.className = active
+          ? 'hand-btn px-2 py-1 rounded-md font-extrabold transition bg-white dark:bg-gray-700 text-indigo-700 dark:text-indigo-300 shadow-sm'
+          : 'hand-btn px-2 py-1 rounded-md font-semibold transition text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-gray-200';
+      });
+
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        const active = btn.dataset.size === state.fontSize;
+        btn.className = active
+          ? 'size-btn px-1.5 py-1 rounded-md font-extrabold transition bg-white dark:bg-gray-700 text-stone-900 dark:text-white shadow-sm'
+          : 'size-btn px-1.5 py-1 rounded-md font-semibold transition text-stone-600 dark:text-gray-400 hover:text-stone-900 dark:hover:text-gray-200';
+      });
+
+      // 琴键图 / 轨迹 / 盲练 / 底部大键盘按钮状态
+      const styleToggleBtn = (id, isOn, activeCls, baseExtra = '') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = isOn
+          ? `${baseExtra} ${activeCls}`
+          : `${baseExtra} border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-700 dark:text-gray-300 hover:bg-stone-100 dark:hover:bg-gray-700`;
+      };
+
+      styleToggleBtn(
+        'btnMiniKbd',
+        state.showMiniKbd,
+        'border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700',
+        'px-2 py-1 rounded-lg font-bold border transition'
+      );
+      styleToggleBtn(
+        'btnVoiceLead',
+        state.showVoiceLead,
+        'border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-700',
+        'px-2 py-1 rounded-lg font-bold border transition'
+      );
+      styleToggleBtn(
+        'btnBlindMode',
+        state.blindMode,
+        'border-amber-500 bg-amber-600 text-white dark:bg-amber-500 dark:text-stone-950',
+        'px-2 py-1 rounded-lg font-bold border transition'
+      );
+      styleToggleBtn(
+        'btnLivePiano',
+        state.livePianoOpen,
+        'border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700',
+        'px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1'
+      );
+    }
+
+    // =========================================================================
+    // 9. ⚡ Woodshed 3秒闪卡盲测抽查控制器
+    // =========================================================================
+    let fcCountdownInterval = null;
+    let fcAutoNextTimer = null;
+    let fcHighlightTimers = [];
+    let fcRemainingMs = 0;
+
+    function clearFlashcardTimers() {
+      if (fcCountdownInterval) {
+        clearInterval(fcCountdownInterval);
+        fcCountdownInterval = null;
+      }
+      if (fcAutoNextTimer) {
+        clearTimeout(fcAutoNextTimer);
+        fcAutoNextTimer = null;
+      }
+      fcHighlightTimers.forEach(t => clearTimeout(t));
+      fcHighlightTimers = [];
+    }
+
+    function updateFlashcardControlsUI() {
+      document.querySelectorAll('.fc-sec-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.fcsec, 10) === state.fcTimerSec;
+        btn.className = active
+          ? 'fc-sec-btn px-2 py-1 rounded-md font-extrabold bg-amber-600 text-white shadow-sm'
+          : 'fc-sec-btn px-2 py-1 rounded-md font-bold text-stone-600 dark:text-gray-300 hover:bg-stone-300/60 dark:hover:bg-gray-700';
+      });
+
+      const poolSel = document.getElementById('fcPoolSelect');
+      if (poolSel) poolSel.value = state.fcPool;
+
+      const autoPlayBtn = document.getElementById('btnFcAutoPlay');
+      if (autoPlayBtn) {
+        autoPlayBtn.textContent = `🔊 揭晓发声: ${state.fcAutoPlay ? '开' : '关'}`;
+        autoPlayBtn.className = state.fcAutoPlay
+          ? 'px-2.5 py-1 rounded-lg font-bold border border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700 transition'
+          : 'px-2.5 py-1 rounded-lg font-bold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-500 dark:text-gray-400 transition';
+      }
+
+      const autoNextBtn = document.getElementById('btnFcAutoNext');
+      if (autoNextBtn) {
+        autoNextBtn.textContent = `⏭ 自动下一题: ${state.fcAutoNext ? '开' : '关'}`;
+        autoNextBtn.className = state.fcAutoNext
+          ? 'px-2.5 py-1 rounded-lg font-bold border border-teal-400 bg-teal-50 text-teal-900 dark:bg-teal-950/80 dark:text-teal-300 dark:border-teal-700 transition'
+          : 'px-2.5 py-1 rounded-lg font-bold border border-stone-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-stone-500 dark:text-gray-400 transition';
+      }
+    }
+
+    function openFlashcardModal() {
+      if (player.isPlaying) stopPlayback();
+      state.fcOpen = true;
+      state.fcCount = 0;
+      document.getElementById('flashcardModal').classList.remove('hidden');
+      updateFlashcardControlsUI();
+      nextFlashcardQuestion();
+    }
+
+    function closeFlashcardModal() {
+      clearFlashcardTimers();
+      state.fcOpen = false;
+      document.getElementById('flashcardModal').classList.add('hidden');
+    }
+
+    function setFcTimerSec(sec) {
+      state.fcTimerSec = sec;
+      savePreferences();
+      updateFlashcardControlsUI();
+      if (state.fcOpen && !state.fcRevealed) {
+        startFlashcardCountdown();
+      }
+    }
+
+    function setFcPool(pool) {
+      state.fcPool = pool;
+      savePreferences();
+      updateFlashcardControlsUI();
+      if (state.fcOpen) nextFlashcardQuestion();
+    }
+
+    function toggleFcAutoPlay() {
+      state.fcAutoPlay = !state.fcAutoPlay;
+      savePreferences();
+      updateFlashcardControlsUI();
+    }
+
+    function toggleFcAutoNext() {
+      state.fcAutoNext = !state.fcAutoNext;
+      updateFlashcardControlsUI();
+    }
+
+    function nextFlashcardQuestion() {
+      clearFlashcardTimers();
+      const prev = state.fcCurrent;
+      let keyIdx = Math.floor(Math.random() * 12);
+      let type = state.fcPool === 'mix' ? (Math.random() < 0.5 ? 'A' : 'B') : state.fcPool;
+
+      // 避免连续两次抽到完全相同的调与把位
+      for (let tries = 0; tries < 8; tries++) {
+        if (!prev || prev.keyIdx !== keyIdx || prev.type !== type) break;
+        keyIdx = Math.floor(Math.random() * 12);
+        type = state.fcPool === 'mix' ? (Math.random() < 0.5 ? 'A' : 'B') : state.fcPool;
+      }
+
+      state.fcCount += 1;
+      state.fcCurrent = { keyIdx, type };
+      state.fcRevealed = false;
+
+      renderFlashcardContent();
+      startFlashcardCountdown();
+    }
+
+    function startFlashcardCountdown() {
+      clearFlashcardTimers();
+      const bar = document.getElementById('fcProgressBar');
+      if (state.fcTimerSec <= 0) {
+        if (bar) bar.style.width = '100%';
+        const cdNum = document.getElementById('fcCountdownLabel');
+        if (cdNum) cdNum.textContent = '准备好后按 Space 或点击下方按钮揭晓';
+        return;
+      }
+
+      const totalMs = state.fcTimerSec * 1000;
+      fcRemainingMs = totalMs;
+      if (bar) bar.style.width = '100%';
+
+      fcCountdownInterval = setInterval(() => {
+        fcRemainingMs = Math.max(0, fcRemainingMs - 50);
+        const pct = (fcRemainingMs / totalMs) * 100;
+        if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+
+        const cdNum = document.getElementById('fcCountdownLabel');
+        if (cdNum) {
+          cdNum.textContent = `${(fcRemainingMs / 1000).toFixed(1)}s 后自动亮牌核对…`;
+        }
+
+        if (fcRemainingMs <= 0) {
+          revealFlashcardAnswer();
+        }
+      }, 50);
+    }
+
+    function revealFlashcardAnswer() {
+      if (state.fcRevealed || !state.fcCurrent) return;
+      clearFlashcardTimers();
+      state.fcRevealed = true;
+
+      const bar = document.getElementById('fcProgressBar');
+      if (bar) bar.style.width = '0%';
+
+      renderFlashcardContent();
+
+      if (state.fcAutoPlay) {
+        replayFlashcardAudio();
+      }
+
+      if (state.fcAutoNext) {
+        const waitMs = state.fcAutoPlay ? 4300 : 2800;
+        fcAutoNextTimer = setTimeout(() => {
+          if (state.fcOpen && state.fcRevealed) nextFlashcardQuestion();
+        }, waitMs);
+      }
+    }
+
+    function renderFlashcardContent() {
+      if (!state.fcCurrent) return;
+      const { keyIdx, type } = state.fcCurrent;
+      const keyData = getResolvedKeyData(keyIdx);
+      const midiInfo = computeVoicingMidis(keyData, type, null);
+
+      const counterEl = document.getElementById('fcCounterBadge');
+      if (counterEl) counterEl.textContent = `第 ${state.fcCount} 题`;
+
+      const keyTitleEl = document.getElementById('fcKeyTitle');
+      if (keyTitleEl) keyTitleEl.innerHTML = `${formatNoteHTML(keyData.key)} 大调`;
+
+      const typeBadgeEl = document.getElementById('fcTypeBadge');
+      if (typeBadgeEl) {
+        typeBadgeEl.textContent = type === 'A' ? 'Side A · Type A (3音起手)' : 'Side B · Type B (7音起手)';
+        typeBadgeEl.className = type === 'A'
+          ? 'px-3.5 py-1.5 rounded-2xl text-base sm:text-xl font-extrabold bg-amber-600 text-white shadow-sm'
+          : 'px-3.5 py-1.5 rounded-2xl text-base sm:text-xl font-extrabold bg-indigo-600 text-white shadow-sm';
+      }
+
+      const lineEl = document.getElementById('fcChordSymbolsLine');
+      if (lineEl) {
+        lineEl.textContent = keyData.chords.map(c => c.name).join('  →  ');
+      }
+
+      const answerArea = document.getElementById('fcAnswerArea');
+      const actionBtn = document.getElementById('btnFcAction');
+
+      if (!state.fcRevealed) {
+        if (actionBtn) {
+          actionBtn.textContent = '立即揭晓答案 (Space)';
+          actionBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-md transition';
+        }
+        const formulaRow = getDegreesForType(type, state.domColor)[0].join(' - ');
+        answerArea.innerHTML = `
+          <div onclick="revealFlashcardAnswer()" class="cursor-pointer w-full py-10 px-6 rounded-2xl border-2 border-dashed border-stone-300 dark:border-gray-700 bg-white/70 dark:bg-gray-900/50 hover:border-amber-500 transition flex flex-col items-center justify-center text-center gap-2">
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-700 dark:text-amber-400" id="fcCountdownLabel">
+              ${state.fcTimerSec > 0 ? `${state.fcTimerSec.toFixed(1)}s 后自动亮牌核对…` : '准备好后按 Space 或点击此处揭晓'}
+            </div>
+            <div class="text-xs sm:text-sm text-stone-500 dark:text-gray-400">
+              起手级数提示：<span class="font-mono font-bold text-stone-700 dark:text-gray-200">IIm9 (${formulaRow})</span> · 点击面板可立即翻牌
+            </div>
+          </div>
+        `;
+      } else {
+        if (actionBtn) {
+          actionBtn.textContent = '下一题抽查 → (Space)';
+          actionBtn.className = 'px-6 py-2.5 rounded-xl text-sm font-extrabold bg-teal-600 hover:bg-teal-500 text-white shadow-md transition';
+        }
+        const cardsHTML = keyData.chords.map((chordObj, cIdx) => buildSingleChordCardHTML({
+          cardId: `fc-card-${cIdx}`,
+          onclickAttr: `playFlashcardSingleChord(${cIdx})`,
+          chordObj,
+          type,
+          cIdx,
+          chordMidis: midiInfo.progression[cIdx],
+          isBlindHidden: false
+        })).join('');
+
+        answerArea.innerHTML = `
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${cardsHTML}
+          </div>
+        `;
+      }
+    }
+
+    function playFlashcardSingleChord(cIdx) {
+      if (!state.fcCurrent) return;
+      const { keyIdx, type } = state.fcCurrent;
+      const keyData = getResolvedKeyData(keyIdx);
+      const midiInfo = computeVoicingMidis(keyData, type, null);
+      const cm = midiInfo.progression[cIdx];
+
+      playChordImmediate(cm.rightMidis, cm.bassMidi, 1.45);
+      document.querySelectorAll('#fcAnswerArea .playing-card').forEach(el => el.classList.remove('playing-card'));
+      const el = document.getElementById(`fc-card-${cIdx}`);
+      if (el) el.classList.add('playing-card');
+    }
+
+    function replayFlashcardAudio() {
+      if (!state.fcCurrent) return;
+      fcHighlightTimers.forEach(t => clearTimeout(t));
+      fcHighlightTimers = [];
+
+      const { keyIdx, type } = state.fcCurrent;
+      const keyData = getResolvedKeyData(keyIdx);
+      const midiInfo = computeVoicingMidis(keyData, type, null);
+
+      const ctx = ensureAudioCtx();
+      const baseTime = ctx.currentTime + 0.03;
+      const stepSec = 0.78;
+
+      midiInfo.progression.forEach((cm, cIdx) => {
+        const tStart = baseTime + cIdx * stepSec;
+        scheduleFullChordAt(ctx, cm.rightMidis, cm.bassMidi, tStart, stepSec * 0.96, true);
+
+        const timer = setTimeout(() => {
+          document.querySelectorAll('#fcAnswerArea .playing-card').forEach(el => el.classList.remove('playing-card'));
+          const cardEl = document.getElementById(`fc-card-${cIdx}`);
+          if (cardEl) cardEl.classList.add('playing-card');
+        }, Math.max(0, (tStart - ctx.currentTime) * 1000));
+        fcHighlightTimers.push(timer);
+      });
+    }
+
+    function handleFcPrimaryAction() {
+      if (!state.fcRevealed) {
+        revealFlashcardAnswer();
+      } else {
+        nextFlashcardQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 10. 全局键盘快捷键与页面初始化启动
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+      if (state.fcOpen) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          handleFcPrimaryAction();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          replayFlashcardAudio();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeFlashcardModal();
+        }
+        return;
+      }
+
+      if (e.code === 'Space' && player.isPlaying) {
+        e.preventDefault();
+        stopPlayback();
+      }
+    });
+
+    function initApp() {
+      try {
+        loadSavedPreferences();
+        applyThemeClass();
+        const body = document.getElementById('appBody');
+        if (body) {
+          body.classList.remove('scale-standard', 'scale-large', 'scale-xlarge');
+          body.classList.add(`scale-${state.fontSize || 'standard'}`);
+        }
+        const mixerEl = document.getElementById('mixerDrawer');
+        if (mixerEl) mixerEl.classList.toggle('hidden', !state.mixerOpen);
+        renderAllSheets();
+        updatePlaybackButtonsUI();
+      } catch (err) {
+        console.error('POCKET CHANGES init error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
